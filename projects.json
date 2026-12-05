@@ -8,6 +8,20 @@
     "filename": "Analitika Bisnis.html",
     "materi": [
       {
+        "judul": "Tugas 1 · SI ADI DEMEN BABI",
+        "keterangan": "Lembar tugas: bingkai satu masalah nyata dengan Siapa, Apa, Di mana, Dengan apa, Mengapa, Bagaimana, Bilamana; maksimal 1 halaman",
+        "jenis": "PDF",
+        "file": "materi/ab/tugas-1-si-adi-demen-babi.pdf",
+        "unduh": "Tugas 1 AB - SI ADI DEMEN BABI.pdf"
+      },
+      {
+        "judul": "Tugas 2 · Data Storytelling 1-Page Deck",
+        "keterangan": "Lembar tugas: satu halaman PDF, enam isi wajib, nama file Nama Lengkap NIM.pdf",
+        "jenis": "PDF",
+        "file": "materi/ab/tugas-2-data-storytelling.pdf",
+        "unduh": "Tugas 2 AB - Data Storytelling 1-Page Deck.pdf"
+      },
+      {
         "judul": "Slide tatap muka · 10 Oktober 2026",
         "keterangan": "Misteri OTD, lima jebakan grafik, peluncuran project",
         "jenis": "Slide",
@@ -63,6 +77,13 @@
     "icon": "M",
     "filename": "Prinsip-Prinsip Manajemen.html",
     "materi": [
+      {
+        "judul": "Tugas 1 · Career Planning 5–10 Tahun",
+        "keterangan": "Lembar tugas: lowongan impian di LinkedIn, rencana strategis dan taktikal, matriks skill dan gap; satu file PDF",
+        "jenis": "PDF",
+        "file": "materi/ppm/tugas-1-career-planning.pdf",
+        "unduh": "Tugas 1 PPM - Career Planning 5-10 Tahun.pdf"
+      },
       {
         "judul": "Tugas Kelompok Organizing & Actuating",
         "keterangan": "Aturan grup, peran, delapan topik, pembagian kelompok, penilaian",
