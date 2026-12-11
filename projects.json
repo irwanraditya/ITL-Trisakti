@@ -58,6 +58,25 @@
         "keterangan": "Jawaban yang mendekati untuk enam soal, jawaban terbaik kelas (inisial), alasan unggul, dan kesalahan yang sering muncul",
         "jenis": "Slide",
         "file": "materi/ab/pembahasan-uts-ab-2026.html"
+      },
+      {
+        "judul": "Kuliah: AI dan forecast · Desember 2026",
+        "keterangan": "Sebelum dan sesudah AI, posisi AI, jenis AI dengan demo interaktif (wajah, planogram, LLM, suara, rekomendasi), forecast singkat, garis asimtot, dan demo laporan",
+        "jenis": "Slide",
+        "file": "materi/ab/kuliah-ai-forecast-ab-2026.html"
+      },
+      {
+        "judul": "File demo · laporan singkat dengan AI",
+        "keterangan": "Excel: kiriman Hub Jakarta, 4 filter, perkiraan Jan–Mar 2026, 2 grafik, lembar prompt dan cek",
+        "jenis": "Excel",
+        "file": "materi/ab/demo-report-ai-kiriman-hub-jakarta.xlsx",
+        "unduh": "Demo Report AI - Kiriman Hub Jakarta.xlsx"
+      },
+      {
+        "judul": "Belajar mandiri UAS · Analitika Bisnis",
+        "keterangan": "Kisi-kisi, ringkasan per topik, 8 latihan kasus dengan contoh jawaban, uji cepat, dan daftar cek",
+        "jenis": "Halaman",
+        "file": "materi/ab/belajar-mandiri-uas-ab-2026.html"
       }
     ]
   },
@@ -114,6 +133,12 @@
         "keterangan": "Setelah Understand, Planning, Organizing, Actuating, dan Control: cara membangun hasilnya, dengan analogi kendaraan",
         "jenis": "Slide",
         "file": "Memahami Metode Development melalui Analogi Transportasi.html?kelas=ppm"
+      },
+      {
+        "judul": "Belajar mandiri UAS · Prinsip-prinsip Manajemen",
+        "keterangan": "Kisi-kisi pertemuan 9–14, O&A, dan Development; ringkasan, 9 latihan kasus dengan contoh jawaban, uji cepat, dan daftar cek",
+        "jenis": "Halaman",
+        "file": "materi/ppm/belajar-mandiri-uas-ppm-2026.html"
       }
     ]
   },

@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI dan Forecast · Analitika Bisnis</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Kuliah offline Analitika Bisnis: AI sebelum dan sesudah, posisi AI, jenis AI, forecast singkat, garis asimtot, dan demo laporan dengan AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+<style>
+/* Ruang kendali dosen: satu slide 16:9 di tengah, kendali di bawahnya, catatan dosen di bawah lagi.
+   Slide memakai palet tetap brief Tugas Organizing & Actuating (kertas hangat, navy, emas) agar terbaca di proyektor;
+   bingkai di sekitarnya mengikuti tema terang/gelap. Tanpa JavaScript semua slide tampil berurutan. */
+:root{
+  --bg:#ECE8DF;--surface:#FFFFFF;--fg:#13213A;--muted:#5E6878;--line:#D6CFC1;
+  --accent:#12263F;--accent-fg:#FFFFFF;--soft:#F1ECE0;--warn:#8C6A0E;--track:#DDD6C7;
+  --s-ink:#12263F;--s-ink2:#3F4D5E;--s-paper:#F6F3EC;--s-panel:#ECE6D8;--s-card:#FFFFFF;--s-rule:#D8D0BF;
+  --s-gold:#8C6A0E;--s-gold2:#C9A227;--s-goldwash:#F3E8C8;--s-wrong:#A8442F;--s-wrongwash:#F7E6E0;--s-slate:#6F7A88;
+  --s-dark:#12263F;--s-dark2:#1C3453;--s-dline:#30496A;--s-ondark:#F2EEE4;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"IBM Plex Mono","SFMono-Regular",Menlo,Consolas,monospace;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1520;--surface:#16202E;--fg:#E7E3D9;--muted:#9AA3AF;--line:#2A3647;
+  --accent:#D6B55C;--accent-fg:#1A1405;--soft:#1E2A3A;--warn:#E0B65A;--track:#243145;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1520;--surface:#16202E;--fg:#E7E3D9;--muted:#9AA3AF;--line:#2A3647;
+  --accent:#D6B55C;--accent-fg:#1A1405;--soft:#1E2A3A;--warn:#E0B65A;--track:#243145;color-scheme:dark}
+
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.5;font-size:15px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html:not(.js) .js-only{display:none!important}
+.js .nojs-only{display:none!important}
+.artifact .local-only{display:none!important}
+
+/* ---------- bilah atas ---------- */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--surface);border-bottom:1px solid var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 16px}
+.bar .name{font-weight:600;flex:1 1 220px;min-width:0;line-height:1.25}
+.bar .name small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.tb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  padding:6px 10px;border-radius:6px;font-size:13px;font-weight:500;white-space:nowrap}
+.tb:hover{border-color:var(--accent)}
+.tb.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.tb kbd{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.tb.primary kbd{color:inherit;border-color:currentColor;opacity:.7}
+#hn:checked ~ .bar label[for="hn"] .on-txt{display:none}
+#hn:not(:checked) ~ .bar label[for="hn"] .off-txt{display:none}
+#hn:focus-visible ~ .bar label[for="hn"]{outline:2px solid var(--accent);outline-offset:2px}
+.clock{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px}
+.clock .el{font-weight:600;font-variant-numeric:tabular-nums}
+.clock .tb{font-family:var(--sans)}
+.badge{font-family:var(--sans);font-size:12px;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--accent);font-weight:600}
+.badge.late{background:rgba(140,106,14,.16);color:var(--warn)}
+
+/* ---------- peta waktu ---------- */
+.strip{display:flex;gap:3px;padding:8px 16px 0;max-width:1200px;margin:0 auto}
+.strip button{flex:1 1 0;min-width:0;border:0;background:var(--track);color:var(--muted);text-align:left;
+  padding:5px 8px;border-radius:4px;font-size:12px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;position:relative}
+.strip button b{display:block;color:var(--fg);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.strip button.cur{background:var(--accent);color:var(--accent-fg)}
+.strip button.cur b{color:var(--accent-fg)}
+.strip button .fill{position:absolute;left:0;bottom:0;height:3px;background:var(--accent-fg);opacity:.75}
+
+/* ---------- panggung ---------- */
+main#deck{max-width:1200px;margin:0 auto;padding-block:14px 40px;padding-inline:16px}
+.unit{margin-bottom:28px}
+.js #deck .unit{display:none;margin:0}
+.js #deck .unit.cur{display:block}
+.frame{position:relative;width:100%;margin:0 auto;aspect-ratio:16/9;max-width:100%;box-shadow:0 10px 30px rgba(18,38,63,.2)}
+.slide{position:absolute;inset:0;background:var(--s-paper);color:var(--s-ink);overflow:hidden;
+  font-size:min(23.36px,calc((100vw - 32px)/50));line-height:1.42;padding:2.1em 2.7em 1.9em;display:flex;flex-direction:column}
+.js .slide{cursor:pointer}
+.slide.dark{background:var(--s-dark);color:var(--s-ondark)}
+.slide .num{position:absolute;right:2.7em;bottom:1.15em;font-family:var(--mono);font-size:.58em;letter-spacing:.12em;color:var(--s-slate)}
+.slide .foot{position:absolute;left:2.7em;bottom:1.1em;font-size:.58em;color:var(--s-slate);letter-spacing:.02em}
+.slide .foot b{color:var(--s-gold);font-weight:600}
+.unit[data-block^="Kelompok"] .slide h2{font-size:1.42em}
+.slide.dark .num,.slide.dark .foot{color:rgba(242,238,228,.55)}
+
+/* langkah yang muncul bertahap */
+.js .unit [data-step]{transition:opacity .35s ease}
+.js .unit [data-step].hid{visibility:hidden;opacity:0}
+@media (prefers-reduced-motion:reduce){.js .unit [data-step]{transition:none}}
+
+/* kendali di bawah slide */
+#ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px auto 0;padding:10px 12px;background:var(--surface);
+  border:1px solid var(--line);border-radius:8px}
+#ctl .stepinfo{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+#ctl .dots{display:flex;gap:4px}
+#ctl .dots i{width:9px;height:9px;border-radius:50%;background:var(--track);display:block}
+#ctl .dots i.on{background:var(--accent)}
+#ctl .nextup{flex:1 1 240px;min-width:0;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ctl .nextup b{color:var(--fg);font-weight:600}
+#ctl .pos{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+
+/* catatan dosen */
+.notes{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--warn);padding:14px 18px 16px;
+  font-size:15.5px;color:var(--fg);margin-top:12px;border-radius:0 0 8px 8px}
+#hn:checked ~ #deck .notes{display:none}
+.notes .nh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px}
+.notes .nh b{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--warn)}
+.notes .nh .min{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:600}
+.notes p{margin:.4em 0;max-width:80ch}
+.notes h4{font-size:13px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:.9em 0 .2em}
+.notes ul,.notes ol{margin:.4em 0 .4em 1.3em;max-width:78ch}
+.notes li{margin:.15em 0}
+.notes .say{font-style:italic;border-left:3px solid var(--warn);padding-left:10px}
+.notes .tip{background:var(--soft);padding:8px 10px;border-radius:6px}
+.notes .tablewrap{overflow-x:auto}
+.notes table{border-collapse:collapse;margin:.5em 0;font-size:14px;width:100%;max-width:860px}
+.notes th,.notes td{border-bottom:1px solid var(--line);padding:5px 10px 5px 0;text-align:left;vertical-align:top}
+.notes th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.notes td:first-child{white-space:nowrap;font-family:var(--mono);font-size:12.5px}
+
+.intro{background:var(--surface);border:1px solid var(--line);padding:14px 16px;margin-bottom:20px;border-radius:8px;font-size:15px}
+.intro b{color:var(--warn)}
+
+/* daftar slide */
+#outline{position:fixed;z-index:40;top:0;right:0;bottom:0;width:min(380px,100%);background:var(--surface);border-left:1px solid var(--line);
+  overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 24px;box-shadow:-10px 0 30px rgba(0,0,0,.18)}
+#outline h3{font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+#outline .blk{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);margin:14px 0 4px}
+#outline button.it{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--fg);padding:6px 8px;border-radius:5px;font-size:14px}
+#outline button.it:hover{background:var(--soft)}
+#outline button.it.cur{background:var(--accent);color:var(--accent-fg)}
+#outline button.it span{font-family:var(--mono);font-size:12px;min-width:3.6em;opacity:.75}
+#help{position:fixed;z-index:45;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));background:var(--surface);
+  border:1px solid var(--line);border-radius:10px;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#help h3{font-size:16px;margin-bottom:8px}
+#help table{width:100%;border-collapse:collapse;font-size:14px}
+#help td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+#help td:first-child{font-family:var(--mono);white-space:nowrap;color:var(--warn);width:9em}
+#toast{position:fixed;z-index:50;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:var(--fg);color:var(--bg);
+  padding:8px 14px;border-radius:6px;font-size:14px;max-width:calc(100% - 32px)}
+
+/* ---------- tipografi slide ---------- */
+.eyebrow{font-family:var(--mono);font-size:.62em;letter-spacing:.16em;text-transform:uppercase;color:var(--s-gold);margin-bottom:.7em;font-weight:500}
+.dark .eyebrow{color:var(--s-gold2)}
+h1.display{font-family:var(--serif);font-weight:500;font-size:2.55em;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+.slide h2{font-family:var(--serif);font-size:1.5em;line-height:1.18;font-weight:600;margin-bottom:.6em;text-wrap:balance;letter-spacing:-.005em}
+.slide h3{font-size:.92em;font-weight:600;margin-bottom:.2em}
+.lede{font-size:1em;color:#C9D2DD;margin-top:.9em;max-width:50ch}
+.center{justify-content:center}
+.small{font-size:.78em}
+.grow{flex:1;min-height:0}
+
+/* status indikator: bentuk + warna, tidak bergantung pada warna saja */
+.st{display:inline-block;width:.95em;height:.95em;border-radius:50%;flex:none;vertical-align:-.12em}
+.st.S{background:var(--s-ink)}
+.st.M{border:.14em solid var(--s-gold);background:linear-gradient(90deg,var(--s-gold) 0 50%,transparent 50% 100%)}
+.st.B{border:.14em solid var(--s-wrong);background:transparent}
+.st.N{height:.95em;border-radius:0;background:linear-gradient(transparent 0 42%,var(--s-slate) 42% 58%,transparent 58%)}
+.legend{display:flex;flex-wrap:wrap;gap:.35em 1.2em;font-size:.66em;color:var(--s-ink2);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:.45em}
+
+/* baris status satu kelompok */
+.srow{display:flex;flex-wrap:wrap;gap:.35em;margin:-.15em 0 .75em}
+.chip{display:inline-flex;align-items:center;gap:.45em;font-size:.6em;font-family:var(--mono);letter-spacing:.02em;
+  background:var(--s-card);border:1px solid var(--s-rule);padding:.28em .65em .28em .5em;color:var(--s-ink2)}
+.chip .st{width:1.05em;height:1.05em}
+
+/* linimasa kejadian */
+.ga{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:1.3em;flex:1;min-height:0}
+.tl{display:flex;flex-direction:column;gap:.38em}
+.ev{display:grid;grid-template-columns:5.9em 1.15em minmax(0,1fr);gap:.55em;align-items:start}
+.ev .d{font-family:var(--mono);font-size:.6em;color:var(--s-slate);padding-top:.45em;letter-spacing:.02em;white-space:nowrap}
+.ev p{font-size:.76em;line-height:1.36;color:var(--s-ink)}
+.ic{width:1.15em;height:1.15em;border-radius:50%;position:relative;margin-top:.12em;display:block}
+.ic::after{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-family:var(--sans);font-size:.72em;line-height:1}
+.ic.ok{background:var(--s-ink)}
+.ic.ok::after{content:"";inset:auto;left:.4em;top:.2em;width:.26em;height:.52em;border:solid #fff;border-width:0 .13em .13em 0;transform:rotate(45deg)}
+.ic.warn{background:var(--s-gold)}.ic.warn::after{content:"!"}
+.ic.miss{background:var(--s-wrong)}.ic.miss::after{content:"\00D7";font-size:.95em}
+.ic.plan{border:.12em dashed var(--s-slate);background:transparent}
+.ev.plan p{color:var(--s-ink2);font-style:italic}
+
+/* pertanyaan untuk kelompok */
+.qcol{display:flex;flex-direction:column;gap:.6em}
+.qcol .lab{font-family:var(--mono);font-size:.58em;letter-spacing:.14em;text-transform:uppercase;color:var(--s-slate)}
+.q{background:var(--s-card);border-left:.22em solid var(--s-gold);padding:.55em .8em .6em}
+.q .who{display:inline-block;font-family:var(--mono);font-size:.56em;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--s-ink);padding:.15em .5em;margin-bottom:.4em}
+.q p{font-size:.8em;line-height:1.36}
+.flowmini{display:flex;gap:.3em;font-family:var(--mono);font-size:.56em;color:var(--s-ink2);flex-wrap:wrap}
+.flowmini span{background:var(--s-panel);padding:.2em .5em}
+.flowmini b{color:var(--s-gold)}
+
+/* umpan balik tiga kolom */
+.fb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;flex:0 0 auto}
+.fb .col{background:var(--s-card);border-top:.22em solid var(--s-ink);padding:.6em .8em .7em}
+.fb .col.fix{border-top-color:var(--s-wrong)}
+.fb .col.tip{border-top-color:var(--s-gold)}
+.fb .col h3{font-family:var(--mono);font-size:.6em;letter-spacing:.14em;text-transform:uppercase;color:var(--s-ink);margin-bottom:.5em;font-weight:600}
+.fb .col.fix h3{color:var(--s-wrong)}
+.fb .col.tip h3{color:var(--s-gold)}
+.fb ul{list-style:none;display:flex;flex-direction:column;gap:.45em}
+.fb li{font-size:.72em;line-height:1.36;padding-left:.95em;position:relative;color:var(--s-ink)}
+.fb li::before{content:"";position:absolute;left:0;top:.55em;width:.42em;height:.42em;background:var(--s-ink)}
+.fb .fix li::before{background:var(--s-wrong)}
+.fb .tip li::before{background:var(--s-gold)}
+.bot{margin-top:auto;padding-top:.7em;padding-bottom:.9em}
+.bubble{background:var(--s-card);border:1px solid var(--s-rule);border-radius:.55em .55em .55em .1em;padding:.5em .85em .55em;position:relative}
+.bubble .h{display:flex;gap:.7em;align-items:baseline;font-family:var(--mono);font-size:.55em;letter-spacing:.06em;margin-bottom:.25em}
+.bubble .h b{color:var(--s-gold);text-transform:uppercase;letter-spacing:.1em}
+.bubble .h span{color:var(--s-slate)}
+.bubble .h i{color:var(--s-slate);font-style:italic;margin-left:auto;letter-spacing:0}
+.bubble p{font-size:.72em;line-height:1.38;font-family:var(--serif)}
+.bubble p + p{margin-top:.1em}
+.blab{font-family:var(--mono);font-size:.55em;letter-spacing:.14em;text-transform:uppercase;color:var(--s-slate);margin-bottom:.3em}
+.commit{background:var(--s-ink);color:var(--s-ondark);padding:.55em .8em;font-size:.66em;line-height:1.38}
+.commit b{color:var(--s-gold2);display:block;font-family:var(--mono);font-size:.82em;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.2em}
+
+/* potret kelas */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8em;margin-top:.3em}
+.stat{background:var(--s-card);border-top:.22em solid var(--s-ink);padding:.75em .9em .85em}
+.stat.lo{border-top-color:var(--s-gold)}
+.stat .v{font-family:var(--serif);font-size:2.5em;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;color:var(--s-ink)}
+.stat .v small{font-size:.42em;color:var(--s-slate);font-family:var(--sans);font-weight:500;margin-left:.15em}
+.stat .l{font-size:.74em;color:var(--s-ink2);margin-top:.45em;line-height:1.35}
+.stat .k{font-family:var(--mono);font-size:.54em;letter-spacing:.12em;text-transform:uppercase;color:var(--s-slate);margin-bottom:.5em}
+.say-line{margin-top:1.1em;font-family:var(--serif);font-size:1.12em;line-height:1.3;max-width:44ch}
+
+table.mx{border-collapse:collapse;width:100%;font-size:.72em;margin-top:.2em}
+table.mx th{font-family:var(--mono);font-size:.74em;letter-spacing:.06em;color:var(--s-slate);font-weight:500;text-align:center;padding:0 .3em .45em;vertical-align:bottom;line-height:1.25}
+table.mx th.grp{font-size:.72em;letter-spacing:.14em;text-transform:uppercase;color:var(--s-gold);padding-bottom:.2em;border-bottom:1px solid var(--s-rule)}
+table.mx th:first-child,table.mx td:first-child{text-align:left}
+table.mx thead tr:last-child th{border-bottom:2px solid var(--s-ink)}
+table.mx td{padding:.36em .3em;border-bottom:1px solid var(--s-rule);text-align:center;vertical-align:middle}
+table.mx td:first-child b{font-weight:600}
+table.mx td:first-child{white-space:nowrap}
+table.mx td:first-child span{color:var(--s-ink2);margin-left:.5em}
+table.mx td .st{width:1.15em;height:1.15em}
+table.mx td.sep,table.mx th.sep{border-left:1px solid var(--s-rule)}
+
+/* linimasa fase */
+.days{display:grid;grid-template-columns:repeat(13,minmax(0,1fr)) 1.6fr;gap:3px;margin-top:.6em}
+.dy{background:var(--s-panel);padding:.45em .2em .5em;text-align:center;position:relative}
+.dy b{display:block;font-family:var(--mono);font-size:.62em;color:var(--s-slate);font-weight:500}
+.dy span{display:block;font-size:.7em;font-weight:600;color:var(--s-ink);margin-top:.1em}
+.dy.f2{background:var(--s-goldwash)}
+.dy.f3{background:#DCE2EA}
+.dy.done{opacity:.55}
+.dy.today{background:var(--s-ink)}
+.dy.today b,.dy.today span{color:#fff}
+.dy.pres{background:var(--s-dark2)}
+.dy.pres span,.dy.pres b{color:#fff}
+.phs{display:grid;grid-template-columns:3fr 7fr 3fr 1.6fr;gap:3px;margin-top:3px}
+.phs div{font-family:var(--mono);font-size:.58em;letter-spacing:.1em;text-transform:uppercase;padding:.3em .5em;color:var(--s-ink2);border-top:2px solid var(--s-rule)}
+.phs .f2{border-top-color:var(--s-gold);color:var(--s-gold)}
+.marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;margin-top:1.2em}
+.mk{background:var(--s-card);padding:.65em .85em;border-left:.22em solid var(--s-ink)}
+.mk.hot{border-left-color:var(--s-gold)}
+.mk .t{font-family:var(--mono);font-size:.58em;letter-spacing:.1em;text-transform:uppercase;color:var(--s-slate)}
+.mk p{font-size:.8em;margin-top:.2em;line-height:1.35}
+
+/* cara membahas */
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7em;margin-top:.2em}
+.s4{background:var(--s-card);padding:.75em .9em .85em;border-top:.22em solid var(--s-ink)}
+.s4 .m{font-family:var(--mono);font-size:.6em;color:var(--s-gold);letter-spacing:.08em}
+.s4 h3{font-family:var(--serif);font-size:1.15em;font-weight:600;margin:.15em 0 .3em}
+.s4 p{font-size:.72em;color:var(--s-ink2);line-height:1.38}
+.rules2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em;margin-top:1em}
+.rule{border:1px dashed var(--s-rule);padding:.6em .85em;font-size:.76em;line-height:1.38;background:rgba(255,255,255,.5)}
+.rule b{color:var(--s-gold)}
+
+/* pola kelas */
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em}
+.hb{background:var(--s-card);padding:.65em .85em .7em;border-top:.22em solid var(--s-ink);display:flex;flex-direction:column}
+.hb h3{font-size:.84em;line-height:1.25;margin-bottom:.3em}
+.hb p{font-size:.7em;color:var(--s-ink2);line-height:1.38;flex:1}
+.hb .who{font-family:var(--mono);font-size:.56em;color:var(--s-gold);letter-spacing:.08em;margin-top:.45em}
+.traps{display:flex;flex-direction:column;gap:.45em}
+.trap{display:grid;grid-template-columns:4.6em minmax(0,13em) minmax(0,1fr);gap:1em;align-items:center;background:var(--s-card);padding:.5em .9em}
+.trap .n{font-family:var(--serif);font-size:1.55em;font-weight:500;line-height:1;color:var(--s-wrong)}
+.trap .n small{font-family:var(--sans);font-size:.4em;color:var(--s-slate);display:block;margin-top:.2em;line-height:1.2}
+.trap h3{font-size:.84em;margin:0}
+.trap p{font-size:.74em;color:var(--s-ink2);line-height:1.36}
+.myth{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:.4em 1.4em;align-items:start}
+.myth .x{font-family:var(--serif);font-size:1.12em;line-height:1.3;color:var(--s-ink2);text-decoration:line-through;text-decoration-color:var(--s-wrong);text-decoration-thickness:.07em;padding:.55em 0;border-bottom:1px solid var(--s-rule)}
+.myth .y{font-size:.86em;line-height:1.42;padding:.65em 0;border-bottom:1px solid var(--s-rule)}
+.myth .y b{color:var(--s-ink)}
+
+/* penutup */
+.checklist{display:flex;flex-direction:column;gap:.5em;max-width:48em}
+.checklist div{display:grid;grid-template-columns:2.1em minmax(0,1fr);gap:.8em;align-items:baseline;font-size:.9em;border-bottom:1px solid var(--s-rule);padding-bottom:.45em}
+.checklist div i{font-style:normal;font-family:var(--mono);font-weight:600;color:var(--s-gold)}
+.checklist div small{color:var(--s-ink2);font-size:.82em;display:block;line-height:1.35}
+.wa{background:#fff;border:1px solid var(--s-rule);border-radius:.6em .6em .6em .12em;padding:.8em 1.1em;max-width:30em;font-family:var(--mono);font-size:.82em;line-height:1.55;color:var(--s-ink)}
+.wa .h{font-size:.72em;color:var(--s-gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3em;font-weight:600}
+.wa em{font-style:normal;color:var(--s-slate)}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.6em;align-items:start}
+.pointer{font-size:.84em;line-height:1.45;color:var(--s-ink2)}
+.pointer p+p{margin-top:.6em}
+.pointer b{color:var(--s-ink)}
+
+/* timer */
+.tchip{font-family:var(--mono);font-size:.62em;font-weight:600;border:1px solid var(--s-gold);color:var(--s-gold);background:#fff;padding:.3em .8em;border-radius:2em;align-self:flex-start}
+.dark .tchip{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.tchip:hover{background:var(--s-gold);color:#fff}
+html:not(.js) .tchip{display:none}
+#timer{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:35;display:flex;align-items:center;gap:10px;
+  background:#12263F;color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:var(--mono);cursor:pointer;user-select:none}
+#timer .clk{font-size:30px;font-weight:600;min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+#timer .lbl{font-size:11px;color:#C9D2DD;max-width:9em;line-height:1.3}
+#timer.paused .clk{opacity:.55}
+#timer.done{background:#8C6A0E}
+#timer .x{background:none;border:0;color:#fff;font-size:20px;padding:0 0 0 4px}
+.proj #timer .clk,.aud #timer .clk{font-size:46px}
+
+/* ---------- layar proyektor ---------- */
+.proj,.aud{background:#000}
+.proj .bar,.proj .strip,.proj #ctl,.proj .notes,.proj .intro,.proj #outline,
+.aud .bar,.aud .strip,.aud #ctl,.aud .notes,.aud .intro,.aud #outline{display:none!important}
+.proj main#deck,.aud main#deck{max-width:none;padding:0}
+.proj #deck .unit.cur,.aud #deck .unit.cur{display:flex;align-items:center;justify-content:center;height:100vh}
+.proj .frame,.aud .frame{box-shadow:none}
+
+@media (max-width:700px){.bar .name{flex-basis:100%}.tb .lbl-long{display:none}}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff;color:#000}
+  .bar,.strip,#ctl,#timer,#outline,#help,#toast,.intro{display:none!important}
+  main#deck{max-width:none;padding:0}
+  .js #deck .unit{display:block!important;margin-bottom:6mm;break-inside:avoid;page-break-inside:avoid}
+  .js .unit [data-step].hid{visibility:visible;opacity:1}
+  .frame{box-shadow:none;border:1px solid #ccc;width:100%!important}
+  .slide{font-size:12.4px!important}
+  .notes{display:none!important}
+}
+
+/* tambahan minggu kedua: penanda perubahan dan tabel saran */
+.chg{display:inline-block;font-family:var(--mono);font-size:.62em;margin-left:.3em;vertical-align:.18em;line-height:1}
+.chg.up{color:var(--s-ink)}
+.chg.dn{color:var(--s-wrong)}
+.chip .chg{font-size:.9em;margin-left:.1em}
+table.ct{border-collapse:collapse;width:100%;font-size:.64em;margin-top:.1em}
+table.ct th{font-family:var(--mono);font-size:.8em;letter-spacing:.08em;text-transform:uppercase;color:var(--s-slate);font-weight:500;text-align:left;padding:0 .6em .4em 0;border-bottom:2px solid var(--s-ink)}
+table.ct td{padding:.34em .6em .34em 0;border-bottom:1px solid var(--s-rule);vertical-align:top;line-height:1.3;color:var(--s-ink)}
+table.ct td:first-child{white-space:nowrap;font-weight:600}
+table.ct td.s,table.ct th.s{width:1.6em;padding-right:.4em}
+table.ct td.s .ic{margin-top:0}
+.legend .ic{display:inline-block;width:1em;height:1em;margin-top:0}
+
+/* ---- pembahasan deck kuliah ---- */
+.kunci{background:var(--s-card);border-left:.25em solid var(--s-ink);padding:.6em .9em .7em;font-size:.8em;line-height:1.42}
+.kunci b{color:var(--s-ink)}
+.kunci ol,.kunci ul{margin:.25em 0 0 1.2em}
+.kunci li{margin:.12em 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em;flex:1;min-height:0;align-items:start}
+.two.w{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.qcard{background:var(--s-card);border:1px solid var(--s-rule);border-top:.25em solid var(--s-gold);padding:.6em .9em .7em;display:flex;flex-direction:column;gap:.35em}
+.qcard .who{font-family:var(--mono);font-size:.56em;letter-spacing:.1em;text-transform:uppercase;color:var(--s-gold);display:flex;gap:.6em;align-items:baseline}
+.qcard .who i{font-style:italic;letter-spacing:0;text-transform:none;color:var(--s-slate);margin-left:auto}
+.qcard blockquote{font-family:var(--serif);font-size:.8em;line-height:1.4;color:var(--s-ink)}
+.qcard .why{font-size:.66em;color:var(--s-ink2);line-height:1.38;border-top:1px dashed var(--s-rule);padding-top:.35em}
+.qcard .why b{color:var(--s-gold)}
+.miss{background:var(--s-wrongwash);padding:.5em .8em;font-size:.68em;line-height:1.38;color:var(--s-ink)}
+.miss b{color:var(--s-wrong)}
+.lab2{font-family:var(--mono);font-size:.56em;letter-spacing:.14em;text-transform:uppercase;color:var(--s-slate);margin-bottom:.25em}
+table.calc{border-collapse:collapse;width:100%;font-size:.7em}
+table.calc th{font-family:var(--mono);font-size:.78em;letter-spacing:.06em;text-transform:uppercase;color:var(--s-slate);font-weight:500;text-align:left;padding:0 .5em .35em 0;border-bottom:2px solid var(--s-ink)}
+table.calc td{padding:.32em .5em .32em 0;border-bottom:1px solid var(--s-rule);font-variant-numeric:tabular-nums}
+table.calc td.n{text-align:right;font-family:var(--mono);font-size:.95em}
+table.calc tr.tot td{font-weight:600;border-bottom:2px solid var(--s-ink)}
+.svgbox svg{width:100%;height:auto;display:block}
+.svgbox .t{font-family:var(--sans);font-size:15px;fill:var(--s-ink)}
+.svgbox .m{font-family:var(--mono);font-size:13px;fill:var(--s-slate)}
+.svgbox .b{font-family:var(--sans);font-size:15px;font-weight:600;fill:var(--s-ink)}
+.svgbox .grid{stroke:var(--s-rule);stroke-width:1}
+.cap{font-family:var(--mono);font-size:.55em;letter-spacing:.1em;text-transform:uppercase;color:var(--s-slate);margin-bottom:.3em}
+.cap.bad{color:var(--s-wrong)}.cap.good{color:var(--s-ink)}
+.award{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:1.2em;flex:1;min-height:0}
+.award .nmbig{font-family:var(--serif);font-size:1.7em;line-height:1.12;font-weight:600;color:var(--s-ink)}
+.award .sub{font-size:.72em;color:var(--s-ink2);margin-top:.4em;line-height:1.4}
+.award ol{list-style:none;display:flex;flex-direction:column;gap:.5em;counter-reset:a}
+.award li{background:var(--s-card);padding:.5em .8em .55em 2.4em;position:relative;font-size:.74em;line-height:1.38;counter-increment:a}
+.award li::before{content:counter(a);position:absolute;left:.7em;top:.35em;font-family:var(--serif);font-size:1.35em;color:var(--s-gold);font-weight:600}
+.award li b{color:var(--s-ink)}
+.scap{font-family:var(--mono);font-size:.52em;color:var(--s-slate);margin-top:.3em;line-height:1.35}
+
+/* kuliah AI dan forecast */
+.slide h2{max-width:none;font-size:1.38em;margin-bottom:.5em}
+.aside{font-size:.62em;color:var(--s-ink2);margin-top:.6em;line-height:1.4}
+.map6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em .7em}
+.map6 div{background:var(--s-card);border-top:.22em solid var(--s-ink);padding:.55em .8em .65em;display:grid;grid-template-columns:1.6em 1fr;column-gap:.5em}
+.map6 i{grid-row:span 2;font-style:normal;font-family:var(--serif);font-size:1.5em;color:var(--s-gold);line-height:1}
+.map6 b{font-size:.84em}.map6 span{font-size:.68em;color:var(--s-ink2);line-height:1.35}
+table.calc.t4{font-size:.6em}
+table.calc.t4 td{padding:.42em .7em .42em 0;border-bottom:1px solid var(--s-rule);vertical-align:top;line-height:1.35}
+table.calc.t4 td.hum{color:var(--s-ink);font-weight:600}
+table.calc.t4 th:last-child,table.calc.t4 td.hum{background:var(--s-goldwash);padding-left:.6em}
+.stair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5em;align-items:end;height:9.6em}
+.stair div{background:var(--s-card);border-top:.25em solid var(--s-ink);padding:.5em .7em;display:flex;flex-direction:column;gap:.15em}
+.stair .st1{height:45%}.stair .st2{height:62%}.stair .st3{height:80%;border-top-color:var(--s-gold2)}.stair .st4{height:100%;border-top-color:var(--s-gold2)}
+.stair b{font-size:.84em}.stair span{font-size:.74em;font-family:var(--serif)}.stair em{font-style:normal;font-size:.6em;color:var(--s-ink2);line-height:1.3}
+.two-notes{display:grid;grid-template-columns:1fr 1fr;gap:.8em;margin-top:.8em}
+.two-notes p{font-size:.72em;line-height:1.42;background:var(--s-card);padding:.55em .8em;border-left:.22em solid var(--s-gold2)}
+.pos3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em}
+.pos3>div{background:var(--s-card);padding:.6em .85em .7em;border-top:.25em solid var(--s-ink);display:flex;flex-direction:column}
+.pos3 .p2{border-top-color:var(--s-gold2)}.pos3 .p3{border-top-color:var(--s-wrong)}
+.pk{font-family:var(--mono);font-size:.56em;letter-spacing:.12em;text-transform:uppercase;color:var(--s-slate)}
+.pos3 b{font-family:var(--serif);font-size:1.1em}.pos3 p{font-size:.7em;color:var(--s-ink2);margin:.2em 0 .4em;line-height:1.35}
+.pos3 ul{font-size:.66em;padding-left:1.1em;line-height:1.45;flex:1}
+.risk{font-size:.6em;font-family:var(--mono);letter-spacing:.02em;margin-top:.5em;padding-top:.4em;border-top:1px solid var(--s-rule);color:var(--s-ink2)}
+.checklist div span b{display:block}
+.nest{font-size:.7em}
+.nest div{border:1px solid var(--s-rule);padding:.45em .7em .55em;background:var(--s-card);margin-top:.35em}
+.nest .n1{background:var(--s-panel);margin-top:0}.nest .n2{background:#FBF9F4}.nest .n3{background:var(--s-card)}.nest .n4{background:var(--s-goldwash);border-color:var(--s-gold2)}
+.nest b{display:block;font-size:1.02em}.nest span{display:block;color:var(--s-ink2);font-size:.9em;line-height:1.35}
+.guess{background:var(--s-card);padding:.7em .9em;border-top:.22em solid var(--s-ink)}
+.gq{font-family:var(--serif);font-size:1.05em;margin-bottom:.45em}
+.gb{display:flex;flex-direction:column;gap:.25em}
+.gb span{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;align-items:center;gap:.6em;font-size:.72em}
+.gb span::after{content:"";grid-column:2;grid-row:1;height:.8em;width:var(--w);background:var(--s-ink)}
+.gb span b{grid-column:1}.gb span em{grid-column:3;font-style:normal;font-family:var(--mono);color:var(--s-ink2)}
+.gn{font-size:.56em;color:var(--s-slate);margin-top:.3em;font-family:var(--mono)}
+.m6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em .7em}
+.m6 div{background:var(--s-card);border-top:.22em solid var(--s-ink);padding:.5em .8em .6em}
+.m6 i{display:block;font-style:normal;font-family:var(--serif);font-size:.98em;color:var(--s-gold)}
+.m6 b{display:block;font-size:.82em;margin:.1em 0 .15em}.m6 span{display:block;font-size:.64em;color:var(--s-ink2);line-height:1.35}
+.svgwrap{min-height:0}
+.svgwrap svg.ch{width:100%;height:auto;display:block}
+svg.ch text{font-family:var(--sans)}
+svg.ch .g{stroke:var(--s-rule);stroke-width:1}svg.ch .g.v{stroke-dasharray:2 4}
+svg.ch .ax{font-size:13px;fill:var(--s-slate)}
+svg.ch .lab{font-size:14px;fill:var(--s-ink);font-weight:600}
+svg.ch .lab.bad{fill:var(--s-wrong)}svg.ch .lab.gold{fill:var(--s-gold)}
+svg.ch .run{fill:none;stroke:var(--s-ink);stroke-width:2.6;stroke-linejoin:round}
+svg.ch .fc{fill:none;stroke:var(--s-wrong);stroke-width:2.6;stroke-dasharray:7 5}
+svg.ch .band{fill:var(--s-goldwash);stroke:none}
+svg.ch .asym{stroke:var(--s-gold2);stroke-width:2.4;stroke-dasharray:8 6}
+svg.ch .wrongline{stroke:var(--s-wrong);stroke-width:2.2;stroke-dasharray:6 5}
+svg.ch .dot{fill:var(--s-gold2);stroke:var(--s-ink);stroke-width:1.5}
+svg.ch .nd{fill:var(--s-card);stroke:var(--s-ink);stroke-width:1.5}svg.ch .nd.root{fill:var(--s-ink)}
+svg.ch .nd.root+text{fill:#fff}
+svg.ch .nt{font-size:15px;font-weight:600;fill:var(--s-ink)}
+svg.ch .lf{fill:var(--s-goldwash);stroke:var(--s-gold2);stroke-width:1.5}
+svg.ch .lp{font-family:var(--serif);font-size:20px;font-weight:600;fill:var(--s-ink)}
+svg.ch .ls{font-size:12.5px;fill:var(--s-ink2)}
+svg.ch .ed{stroke:var(--s-ink2);stroke-width:1.6}
+svg.ch .et{font-size:13px;font-family:var(--mono);fill:var(--s-gold);font-weight:600}
+svg.ch .paper{fill:var(--s-card);stroke:var(--s-rule)}
+svg.ch .rt{font-family:var(--serif);font-size:19px;font-weight:600;fill:var(--s-ink)}
+svg.ch .st2{font-size:13px;font-family:var(--mono);letter-spacing:.06em;fill:var(--s-slate);text-transform:uppercase}
+svg.ch .chipr{fill:#FFF8E3;stroke:var(--s-gold2)}
+svg.ch .cl{font-size:12.5px;fill:var(--s-ink)}svg.ch .ck{fill:var(--s-slate)}
+svg.ch .bar{fill:var(--s-slate)}svg.ch .bar.hi{fill:var(--s-ink)}
+.two.w{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.1em;align-items:center}
+.rules{display:flex;flex-direction:column;gap:.5em}
+.rules p{font-size:.72em;line-height:1.42;background:var(--s-card);padding:.5em .75em;border-left:.22em solid var(--s-gold2)}
+.dice{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,.8fr);gap:1em;align-items:start}
+table.calc.dt{font-size:.66em}
+table.calc.dt td{padding:.38em .6em .38em 0;border-bottom:1px solid var(--s-rule);font-variant-numeric:tabular-nums}
+.q.big{background:var(--s-card);padding:.6em .9em;border-left:.25em solid var(--s-ink);margin-bottom:.7em}
+.q.big p{font-family:var(--serif);font-size:.95em;line-height:1.35}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6em}
+.spec div{background:var(--s-card);border-top:.22em solid var(--s-gold2);padding:.5em .75em .6em}
+.spec b{display:block;font-family:var(--serif);font-size:1.8em;line-height:1;color:var(--s-ink)}
+.spec span{font-size:.66em;color:var(--s-ink2);line-height:1.35;display:block;margin-top:.25em}
+.checklist.p5{gap:.38em;max-width:none}
+.checklist.p5 div{font-size:.8em;padding-bottom:.35em}
+.svgwrap.rep{max-width:37em}
+.tags{display:flex;flex-direction:column;gap:.25em;margin-top:.45em}
+.tags span{font-size:.64em;line-height:1.35}
+.tags em{font-style:normal;font-family:var(--mono);font-size:.84em;letter-spacing:.08em;padding:.05em .45em;margin-right:.6em;color:#fff}
+.tags em.f{background:var(--s-ink)}.tags em.d{background:var(--s-wrong)}
+.check6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em .7em}
+.check6 div{background:var(--s-card);padding:.55em .8em .65em;display:grid;grid-template-columns:1.4em 1fr;gap:.4em;border-top:.22em solid var(--s-ink)}
+.check6 i{font-style:normal;color:var(--s-gold);font-weight:700}
+.check6 b{display:block;font-size:.84em}.check6 small{display:block;font-size:.66em;color:var(--s-ink2);line-height:1.35}
+.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em .8em}
+.rc{background:var(--s-card);border-top:.22em solid var(--s-ink);padding:.6em .85em .7em;line-height:1.4;font-size:.8em}
+.rc b{display:block;margin-bottom:.25em}
+
+/* ukuran untuk proyektor */
+.map6 div{padding:.75em .9em .85em}.map6 b{font-size:.98em}.map6 span{font-size:.78em}
+table.calc.t4{font-size:.7em}
+.stair{height:11.5em}.stair b{font-size:.98em}.stair span{font-size:.86em}.stair em{font-size:.7em}
+.two-notes p{font-size:.8em}
+.pos3>div{padding:.75em .95em .85em}.pos3 b{font-size:1.25em}.pos3 p{font-size:.8em}.pos3 ul{font-size:.78em}.risk{font-size:.66em}
+.checklist{gap:.75em}
+.nest{font-size:.84em}
+.gq{font-size:1.25em}.gb span{font-size:.88em}.guess{padding:.9em 1.1em}
+.m6 div{padding:.65em .9em .75em}.m6 i{font-size:1.1em}.m6 b{font-size:.95em}.m6 span{font-size:.76em}
+.aside{font-size:.68em}
+.rules p{font-size:.8em}
+table.calc.dt{font-size:.8em}
+.spec span{font-size:.76em}
+.checklist.p5{gap:.5em}.checklist.p5 div{font-size:.92em}
+.check6 div{padding:.8em .95em .9em}.check6 b{font-size:1em}.check6 small{font-size:.78em}
+.rc{font-size:.92em}
+.repgrid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:1em;align-items:start}
+.svgwrap.rep{max-width:none}
+.repgrid .tags{margin-top:0;gap:.6em}
+.repgrid .tags span{font-size:.74em;background:var(--s-card);padding:.5em .7em;display:block}
+.repgrid .tags em{display:inline-block;margin-bottom:.3em}
+
+/* ---- Bagian 3: jenis AI interaktif ---- */
+.ai2,.pilih,.plano{font-size:1.12em}
+.wdg{cursor:default}
+.wdg button{font-family:inherit;cursor:pointer;line-height:1.25}
+.rh{font-family:var(--mono);font-size:.5em;letter-spacing:.12em;text-transform:uppercase;color:var(--s-slate);margin-bottom:.3em}
+.wt{font-size:.6em;font-weight:600;color:var(--s-ink2);margin-bottom:.35em}
+.ilu{font-size:.46em;color:var(--s-slate);font-family:var(--mono)}
+.hint{font-size:.56em;color:var(--s-ink2);margin-top:.5em;line-height:1.4}
+.ai2{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:.9em;align-items:start}
+.real{background:var(--s-card);border-top:.22em solid var(--s-gold2);padding:.55em .75em .6em}
+.real ul{list-style:none;display:flex;flex-direction:column;gap:.45em;margin:.1em 0 .55em}
+.real li{font-size:.6em;line-height:1.35;padding-left:.9em;position:relative}
+.real li::before{content:"";position:absolute;left:0;top:.45em;width:.42em;height:.42em;background:var(--s-gold2)}
+.real li b{display:block;color:var(--s-ink)}.real li span{color:var(--s-ink2)}
+.mind{background:var(--s-wrongwash);padding:.4em .55em;font-size:.56em;line-height:1.35}
+.mind b{display:block;color:var(--s-wrong);font-size:.92em}
+.wbar{display:flex;flex-wrap:wrap;gap:.3em;align-items:center;margin-bottom:.4em}
+.wbar.col{flex-direction:column;align-items:stretch}
+.wb{font-size:.56em;border:1px solid var(--s-rule);background:var(--s-card);color:var(--s-ink);padding:.38em .8em;border-radius:.35em;line-height:1.2}
+.wb:hover{border-color:var(--s-gold2)}
+.wb.on{background:var(--s-ink);color:#fff;border-color:var(--s-ink)}
+.wb.go{background:var(--s-gold2);border-color:var(--s-gold2);color:var(--s-ink);font-weight:600}
+.wb.go:hover{filter:brightness(1.05)}
+/* peta */
+.wnest{font-size:.84em}
+.wnest div{border:1px solid var(--s-rule);padding:.4em .65em .5em;margin-top:.35em;cursor:pointer;transition:background .2s,border-color .2s}
+.wnest .n1{background:var(--s-panel);margin-top:0}.wnest .n2{background:#FBF9F4}.wnest .n3{background:var(--s-card)}.wnest .n4{background:var(--s-goldwash)}
+.wnest b{display:block;font-size:.98em}.wnest span{display:block;color:var(--s-ink2);font-size:.82em}
+.wnest div.on{border:2px solid var(--s-gold2);box-shadow:0 0 0 .15em rgba(201,162,39,.25)}
+.panel{background:var(--s-card);border-top:.22em solid var(--s-ink);padding:.6em .8em .7em}
+.panel .pt{font-family:var(--serif);font-size:1.02em;font-weight:600;margin-bottom:.2em}
+.panel .pa{font-size:.66em;line-height:1.4;color:var(--s-ink2);margin-bottom:.55em}
+.panel ul{padding-left:1.1em;font-size:.66em;line-height:1.45}
+/* pilih */
+.pilih{display:grid;grid-template-columns:minmax(0,.9fr) 1.6em minmax(0,1.5fr);gap:.6em;align-items:stretch}
+.dchips{display:flex;flex-direction:column;gap:.32em}
+.dchip{display:flex;align-items:center;gap:.6em;border:1px solid var(--s-rule);background:var(--s-card);padding:.4em .65em;border-radius:.35em;font-size:.72em;color:var(--s-ink);text-align:left}
+.dchip svg{width:1.4em;height:1.4em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;flex:none}
+.dchip.on{background:var(--s-ink);color:#fff;border-color:var(--s-ink)}
+.pilih .arrow{align-self:center;font-family:var(--serif);font-size:1.6em;color:var(--s-gold)}
+.out{background:var(--s-card);border-top:.25em solid var(--s-gold2);padding:.65em .9em}
+.out .oj{font-family:var(--serif);font-size:1.35em;font-weight:600;line-height:1.15;margin-bottom:.15em}
+.out .oq{font-size:.7em;color:var(--s-ink2);margin-bottom:.6em}
+.out .oc{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.5em}
+.out .oc span{font-size:.62em;background:var(--s-goldwash);padding:.25em .6em;border-radius:1em}
+.out .od{font-family:var(--mono);font-size:.52em;color:var(--s-gold)}
+/* ML */
+.ml{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6em;background:var(--s-card);padding:.6em .7em;border-top:.22em solid var(--s-ink)}
+.mlform label{display:block;font-size:.58em;margin-bottom:.55em;color:var(--s-ink2)}
+.mlform output{float:right;font-weight:700;color:var(--s-ink);font-family:var(--mono)}
+.mlform input[type=range]{width:100%;accent-color:#8C6A0E;margin-top:.25em;height:1.2em}
+.train{font-size:.5em;color:var(--s-slate);line-height:1.35;border-top:1px solid var(--s-rule);padding-top:.4em}
+.pbig{display:flex;align-items:baseline;gap:.4em}
+.pbig .pv{font-family:var(--serif);font-size:1.9em;font-weight:600;line-height:1}
+.pbig small{font-size:.52em;color:var(--s-ink2)}
+.gauge{position:relative;display:flex;height:.55em;margin:.4em 0 .15em}
+.gauge i{display:block;height:100%}.gauge .z1{width:60%;background:#E9C6BC}.gauge .z2{width:20%;background:#F1E2B0}.gauge .z3{width:20%;background:#CFE3D4}
+.gauge .gk{position:absolute;top:-.25em;width:.22em;height:1.05em;background:var(--s-ink);transform:translateX(-50%);transition:left .35s}
+.gl3{display:flex;justify-content:space-between;font-size:.42em;color:var(--s-slate);font-family:var(--mono)}
+.dec{font-size:.68em;font-weight:700;margin:.45em 0 .35em;padding:.25em .55em;display:inline-block}
+.dec.s1{background:#E9C6BC;color:#7A2E1E}.dec.s2{background:#F1E2B0;color:#5E4708}.dec.s3{background:#CFE3D4;color:#1F5136}
+.contrib{display:flex;flex-direction:column;gap:.18em;margin-bottom:.3em}
+.cb{display:grid;grid-template-columns:6.6em 1fr 2.4em;align-items:center;gap:.3em;font-size:.5em}
+.cb .tr{position:relative;height:.7em;background:var(--s-panel)}
+.cb .tr::after{content:"";position:absolute;left:50%;top:-.1em;bottom:-.1em;width:1px;background:var(--s-slate)}
+.cb .br{position:absolute;top:0;height:100%}.cb .br.pos{left:50%;background:#2F6B4A}.cb .br.neg{right:50%;background:var(--s-wrong)}
+.cb em{font-style:normal;font-family:var(--mono);text-align:right}
+/* OCR */
+.ocr{background:var(--s-card);padding:.55em .7em;border-top:.22em solid var(--s-ink)}
+.ocrrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6em}
+.resi{position:relative;background:#FFFDF6;border:1px dashed #BFAF8A;padding:.45em .6em;overflow:hidden;transition:filter .3s,transform .3s}
+.resi .rtop{font-family:var(--mono);font-size:.44em;letter-spacing:.06em;color:var(--s-slate);display:flex;justify-content:space-between;border-bottom:1px solid #E3D8BF;padding-bottom:.25em;margin-bottom:.2em}
+.hw{display:flex;align-items:baseline;gap:.4em;border-bottom:1px dotted #D6CBB0;padding:.08em 0}
+.hw i{font-style:normal;font-size:.42em;font-family:var(--mono);color:var(--s-slate);width:4.4em;flex:none}
+.hw span{font-family:"Caveat","Segoe Print","Bradley Hand",cursive;font-size:.98em;color:#24406B;line-height:1.1}
+.ocr.buram .resi{filter:blur(1.6px) contrast(.8);transform:rotate(-2.5deg)}
+.oscan{position:absolute;left:0;right:0;top:-10%;height:12%;background:linear-gradient(180deg,rgba(201,162,39,0),rgba(201,162,39,.45),rgba(201,162,39,0));opacity:0}
+.ocr.reading .oscan{animation:oscan 1.2s linear 1 forwards;opacity:1}
+@keyframes oscan{from{top:-12%}to{top:100%}}
+.ores table{width:100%;border-collapse:collapse;font-size:.54em}
+.ores td{padding:.22em .3em;border-bottom:1px solid var(--s-rule);vertical-align:top}
+.ores td:first-child{color:var(--s-slate);font-family:var(--mono);font-size:.86em;width:4.6em}
+.ores td.v{font-weight:600}
+.ores td.c{text-align:right;font-family:var(--mono);width:3.2em}
+.ores tr.low td{background:var(--s-wrongwash)}.ores tr.low td.c{color:var(--s-wrong);font-weight:700}
+.ores tr.pend td.v,.ores tr.pend td.c{color:var(--s-rule)}
+.onote{font-size:.5em;margin-top:.35em;line-height:1.35;color:var(--s-ink2);min-height:2.6em}
+.onote.bad{color:var(--s-wrong);font-weight:600}
+.net{display:flex;align-items:center;gap:.35em;margin-top:.5em;font-size:.52em;flex-wrap:wrap}
+.net span{padding:.25em .6em;border:1px solid var(--s-rule);background:var(--s-panel);transition:background .2s,color .2s}
+.net span.on{background:var(--s-ink);color:#fff;border-color:var(--s-ink)}
+.net em{font-style:normal;color:var(--s-gold)}
+/* Wajah */
+.wface{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:.8em;background:var(--s-card);padding:.55em .7em;border-top:.22em solid var(--s-ink)}
+.phone{width:100%;height:auto;display:block}
+.ph-body{fill:#0E1B2C}.ph-scr{fill:#1C3453;transition:fill .4s}
+.ph-cam{fill:#0B1522;stroke:#3A4F6B;stroke-width:1}
+.ph-time{font-family:var(--sans);font-size:26px;font-weight:300;fill:#F2EEE4;text-anchor:middle}
+.ph-date{font-family:var(--sans);font-size:9px;fill:#C9D2DD;text-anchor:middle}
+.app{opacity:.92}.a0{fill:#C9A227}.a1{fill:#4C8BBF}.a2{fill:#2F6B4A}.a3{fill:#A8442F}.a4{fill:#8E7CC3}
+.homeui{opacity:0;transition:opacity .4s}
+.face{opacity:0;transition:opacity .3s}
+.sk1{fill:#E5BE98}.hr1{fill:#2B2118}.sh1{fill:#4C6A92}.sk2{fill:#C99A72}.hr2{fill:#5A3A22}.sh2{fill:#7A5C8E}
+.face circle{fill:#2B2118}.face .ln{fill:none;stroke:#7A4E36;stroke-width:2;stroke-linecap:round}
+.face .gl{fill:none;stroke:#1A1A1A;stroke-width:1.8}
+.photo{fill:#FFFFFF;stroke:#BBB;stroke-width:1.5}.ph-ptag{font-family:var(--mono);font-size:7px;fill:#888;text-anchor:middle}
+.fgeo{opacity:0}.fbox{fill:none;stroke:#C9A227;stroke-width:2;stroke-dasharray:5 4}
+.fdots circle{fill:#7FE0FF;opacity:0}
+.fscan{fill:#7FE0FF;opacity:0}
+.lock rect{fill:#F2EEE4}.lock .shackle{fill:none;stroke:#F2EEE4;stroke-width:3;transition:transform .3s}
+.ph-ban{fill:transparent}.ph-msg{font-family:var(--sans);font-size:10px;font-weight:700;text-anchor:middle;fill:#fff}
+.wface[data-mode="owner"] .f-owner,.wface[data-mode="other"] .f-other,.wface[data-mode="photo"] .f-photo{opacity:1}
+.wface.p1 .fgeo{opacity:1}
+.wface.p1:not(.p3) .fscan{opacity:.9;animation:fscan 1s ease-in-out infinite alternate}
+@keyframes fscan{from{transform:translateY(0)}to{transform:translateY(110px)}}
+.wface.p2 .fdots circle{animation:dotin .3s var(--d) forwards}
+@keyframes dotin{to{opacity:.95}}
+.wface.p4.yes .face,.wface.p4.yes .fgeo,.wface.p4.yes .lockui{opacity:0}
+.wface.p4.yes .homeui{opacity:1}
+.wface.p4.yes .ph-scr{fill:#24476F}
+.wface.p4.yes .shackle{transform:translate(8px,-3px)}
+.wface.p4.yes .ph-ban{fill:#2F6B4A}.wface.p4.no .ph-ban{fill:#A8442F}
+.wface.p4.no .lock{animation:shake .45s 2}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.fside{display:flex;flex-direction:column;gap:.45em}
+.pipe{list-style:none;display:flex;flex-direction:column;gap:.28em;counter-reset:pp}
+.pipe li{counter-increment:pp;display:grid;grid-template-columns:1.5em 1fr;column-gap:.4em;font-size:.56em;padding:.3em .45em;background:var(--s-panel);opacity:.55;transition:opacity .25s,background .25s}
+.pipe li::before{content:counter(pp);grid-row:span 2;font-family:var(--serif);font-size:1.5em;color:var(--s-gold);line-height:1}
+.pipe li span{color:var(--s-ink2);font-size:.92em}
+.pipe li.on{opacity:1;background:var(--s-goldwash)}
+.pipe li.res{opacity:1}
+.wface.p4.yes .pipe li[data-i="4"]{background:#CFE3D4}.wface.p4.no .pipe li[data-i="4"]{background:#E9C6BC}
+/* Planogram */
+.plano{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:.8em;background:var(--s-card);padding:.5em .7em;border-top:.22em solid var(--s-ink)}
+.shelf{width:100%;height:auto;display:block}
+.shelf-bg{fill:#EFE6D6;stroke:#CDBB98}.board{fill:#A07A4A}
+.pk rect.b{stroke:rgba(0,0,0,.15)}.pk text{font-family:var(--sans);fill:#fff;text-anchor:middle}
+.pk .t1{font-size:10px;letter-spacing:.06em;opacity:.85}.pk .t2{font-size:13px;font-weight:700;letter-spacing:.02em}
+.emp{fill:#E2D6BE}
+.bx rect{fill:none;stroke-width:3}.bx.ok rect{stroke:#2F9E5B}.bx.bad rect{stroke:#D0402A;stroke-dasharray:7 4}.bx.mis rect{stroke:#E08A00}
+.bx text{font-family:var(--sans);font-size:11px;font-weight:700}
+.bx.bad .tag{fill:#D0402A}.bx.mis .tag{fill:#E08A00}.bx .tt{fill:#fff;text-anchor:middle}
+.boxes{opacity:0;transition:opacity .3s}.plano.scanned .boxes{opacity:1}
+.sscan{fill:#7FE0FF;opacity:0}.plano.scanning .sscan{opacity:.85;animation:sscan 1s linear forwards}
+@keyframes sscan{from{transform:translateX(0)}to{transform:translateX(575px)}}
+.legend{font-size:.44em;color:var(--s-ink2);display:inline-flex;align-items:center;gap:.35em;margin-left:.3em}
+.lg{display:inline-block;width:.9em;height:.9em;border:2px solid}.lg.ok{border-color:#2F9E5B}.lg.bad{border-color:#D0402A;border-style:dashed}.lg.mis{border-color:#E08A00}
+.kpis{display:grid;grid-template-columns:1fr;gap:.3em;margin-bottom:.5em}
+.kpis div{display:flex;align-items:baseline;gap:.45em;background:var(--s-panel);padding:.3em .55em}
+.kpis b{font-family:var(--serif);font-size:1.15em;min-width:2.7em}
+.kpis span{font-size:.54em;color:var(--s-ink2)}
+.kpis b.good{color:#1F7A47}.kpis b.badv{color:var(--s-wrong)}
+.tasks{list-style:none;display:flex;flex-direction:column;gap:.25em}
+.tasks li{font-size:.54em;line-height:1.3;padding-left:1em;position:relative}
+.tasks li::before{content:"□";position:absolute;left:0;color:var(--s-gold)}
+.tasks li.muted{color:var(--s-slate)}.tasks li.muted::before{content:""}
+.realrow{display:flex;flex-wrap:wrap;gap:.35em .9em;align-items:baseline;margin-top:.55em;font-size:.68em;background:var(--s-card);border-left:.3em solid var(--s-gold2);padding:.4em .7em}
+.realrow .rh{font-size:.84em;margin:0}
+.realrow span b{color:var(--s-ink)}
+/* LLM */
+.llm{background:var(--s-card);padding:.6em .8em;border-top:.22em solid var(--s-ink)}
+.sent{font-family:var(--serif);font-size:1.02em;line-height:1.35;min-height:2.8em;margin:.1em 0 .45em;padding:.35em .55em;background:var(--s-panel)}
+.sent .nw{background:var(--s-goldwash);border-bottom:2px solid var(--s-gold2)}
+.sent .cur{display:inline-block;width:.08em;height:1em;background:var(--s-ink);vertical-align:-.1em;margin-left:.08em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.cands{display:flex;flex-direction:column;gap:.2em;margin-bottom:.45em;min-height:4.3em}
+.cd{display:grid;grid-template-columns:6.2em 1fr 2.6em;gap:.4em;align-items:center;font-size:.58em}
+.cd .bar{height:.85em;background:var(--s-panel);position:relative}.cd .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--s-slate)}
+.cd.top .bar i{background:var(--s-ink)}.cd.top b{color:var(--s-ink)}
+.cd b{font-weight:600;color:var(--s-ink2)}.cd em{font-style:normal;font-family:var(--mono);text-align:right}
+.warn{font-size:.58em;line-height:1.4;min-height:2.9em}
+.warn.on{background:var(--s-wrongwash);border-left:.3em solid var(--s-wrong);padding:.4em .6em}
+.warn.on b{color:var(--s-wrong)}
+.llm .ilu{margin-left:auto}
+/* Suara */
+.voice{background:var(--s-card);padding:.55em .7em;border-top:.22em solid var(--s-ink)}
+.wave{display:flex;align-items:center;gap:.12em;height:2.1em;padding:0 .2em;background:var(--s-panel);margin-bottom:.45em}
+.wave i{flex:1;height:calc(var(--h)*100%);background:var(--s-slate);opacity:.35;border-radius:.1em;transform-origin:center}
+.voice.playing .wave i{opacity:1;background:var(--s-ink);animation:wv .5s var(--d) ease-in-out infinite alternate}
+.voice.bising .wave{background:repeating-linear-gradient(90deg,var(--s-panel),var(--s-panel) 3px,#E2D9C7 3px,#E2D9C7 4px)}
+@keyframes wv{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6em}
+.trans .tx{font-size:.66em;line-height:1.5;min-height:6em}
+.tx span{opacity:0;transition:opacity .15s}.tx span.in{opacity:1}
+.tx span.low{background:var(--s-wrongwash);color:var(--s-wrong);font-weight:700;border-bottom:2px dotted var(--s-wrong)}
+.tx .ph{opacity:1;color:var(--s-slate);font-style:italic}
+.extract .ex{font-size:.6em;line-height:1.45;opacity:0;transition:opacity .3s}
+.extract .ex.in{opacity:1}
+.ex div{padding:.3em .5em;background:var(--s-panel);margin-bottom:.25em}
+.ex div i{display:block;font-style:normal;font-family:var(--mono);font-size:.78em;color:var(--s-slate)}
+.ex .vst.ok{background:#CFE3D4}.ex .vst.no{background:#E9C6BC}
+/* Rekomendasi */
+.rekom{background:var(--s-card);padding:.55em .7em;border-top:.22em solid var(--s-ink)}
+.prods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3em;margin-bottom:.5em}
+.prod{display:flex;flex-direction:column;align-items:center;gap:.1em;border:1px solid var(--s-rule);background:var(--s-paper);padding:.3em .2em;border-radius:.35em;font-size:.56em;color:var(--s-ink)}
+.prod .em{font-size:1.7em;line-height:1.1}
+.prod.on{background:var(--s-ink);color:#fff;border-color:var(--s-ink)}
+.rrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:.6em}
+.cart .cl{font-size:.6em;line-height:1.5;min-height:3em}
+.cart .cl .muted{color:var(--s-slate);font-style:italic}
+.recs ol{list-style:none;display:flex;flex-direction:column;gap:.25em;margin-bottom:.2em;min-height:5em}
+.recs li{display:grid;grid-template-columns:1.6em 1fr;column-gap:.4em;font-size:.6em;background:var(--s-goldwash);padding:.28em .45em;align-items:center}
+.recs li .em{grid-row:span 2;font-size:1.5em}
+.recs li small{color:var(--s-ink2);font-size:.86em}
+.recs li.cold{background:var(--s-panel)}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body>
+<input type="checkbox" id="hn" class="sr" aria-label="Sembunyikan catatan dosen">
+<header class="bar">
+  <div class="name">AI dan Forecast · Analitika Bisnis<small>Kuliah offline · 60 menit · demo interaktif + Excel</small></div>
+  <button class="tb js-only" type="button" id="b-prev" aria-label="Langkah sebelumnya">◀</button>
+  <button class="tb primary js-only" type="button" id="b-next">Lanjut <kbd>→</kbd></button>
+  <label class="tb" for="hn"><span class="on-txt">Sembunyikan catatan</span><span class="off-txt">Tampilkan catatan</span> <kbd class="js-only">N</kbd></label>
+  <button class="tb js-only" type="button" id="b-outline"><span class="lbl-long">Daftar slide</span><span aria-hidden="true">☰</span> <kbd>O</kbd></button>
+  <button class="tb js-only" type="button" id="b-proj">Layar penuh <kbd>F</kbd></button>
+  <button class="tb js-only local-only" type="button" id="b-aud">Jendela proyektor</button>
+  <span class="clock js-only"><button class="tb" type="button" id="b-class">Mulai jam kelas</button><span class="el" id="c-el" hidden></span><span class="badge" id="c-badge" hidden></span><button class="tb" type="button" id="b-class-x" hidden aria-label="Reset jam kelas">×</button></span>
+  <button class="tb js-only" type="button" id="b-help" aria-label="Pintasan keyboard">?</button>
+</header>
+<nav class="strip js-only" id="strip" aria-label="Peta waktu pertemuan"></nav>
+<main id="deck">
+  <div class="intro nojs-only"><b>Tampilan statis.</b> Buka file ini di Chrome atau Edge untuk mode presentasi: slide satu per satu dan layar penuh.</div>
+<article class="unit" data-title="Sampul" data-block="Pembuka" data-at="0">
+  <div class="frame"><section class="slide dark center">
+    <div class="eyebrow">Analitika Bisnis · Kuliah offline</div>
+    <h1 class="display">AI dan forecast<br>dalam satu pertemuan</h1>
+    <p class="lede">Apa yang berubah sejak ada AI, di mana AI ditempatkan, jenis-jenisnya, cara kerja perkiraan, dan satu demo laporan singkat.</p>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">01</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 0</span></div><p class="say">“Hari ini kita tidak belajar rumus rumit. Kita belajar memakai AI dengan benar untuk pekerjaan analis.”</p></div>
+</article>
+<article class="unit" data-title="Peta hari ini" data-block="Pembuka" data-at="1">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Peta 60 menit</div>
+    <h2>Enam bagian, dari gambaran besar ke praktik</h2>
+    <div class="map6">
+      <div><i>1</i><b>Sebelum dan sesudah AI</b><span>Apa yang berubah di pekerjaan analis</span></div>
+      <div><i>2</i><b>Posisi AI di bisnis</b><span>Asisten, penasihat, atau pelaksana</span></div>
+      <div><i>3</i><b>Jenis AI</b><span>ML, vision, LLM, suara, rekomendasi: dengan demo</span></div>
+      <div><i>4</i><b>Forecast singkat</b><span>Regresi, klasifikasi, pohon keputusan</span></div>
+      <div><i>5</i><b>Lempar dadu</b><span>Garis asimtot: data banyak ≠ pasti</span></div>
+      <div><i>6</i><b>Demo laporan</b><span>Excel + AI chat, 2 grafik, 4 filter</span></div>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">02</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 1</span></div><p class="say">“Bagian 1 sampai 5 adalah bekal. Bagian 6 adalah praktiknya, memakai data Nusantara Kargo yang sudah Anda kenal.”</p></div>
+</article>
+<article class="unit" data-title="Sebelum vs sesudah AI" data-block="1 · Sebelum dan sesudah AI" data-at="3">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 1 · Pekerjaan analis</div>
+    <h2>AI mempercepat pengerjaan, bukan mengambil alih tanggung jawab</h2>
+    <table class="calc t4"><thead><tr><th>Langkah</th><th>Sebelum AI</th><th>Sesudah AI</th><th>Tetap tugas manusia</th></tr></thead><tbody><tr><td><b>Mengumpulkan data</b></td><td>Unduh dan gabung file satu per satu</td><td>AI membantu menulis rumus atau skrip penggabung</td><td class="hum">Memastikan sumbernya benar</td></tr><tr><td><b>Membersihkan</b></td><td>Mencari duplikat dan sel kosong secara manual</td><td>AI menandai baris yang janggal</td><td class="hum">Memutuskan mana yang dibuang</td></tr><tr><td><b>Menghitung</b></td><td>Menyusun pivot dan rumus sendiri</td><td>AI menyusun rumus dari kalimat biasa</td><td class="hum">Mencocokkan total</td></tr><tr><td><b>Membuat grafik</b></td><td>Coba-coba jenis grafik</td><td>AI menyarankan jenis grafik</td><td class="hum">Memilih grafik yang jujur</td></tr><tr><td><b>Menulis insight</b></td><td>Berjam-jam menyusun kalimat</td><td>AI membuat draf dalam hitungan detik</td><td class="hum">Memeriksa fakta dan menulis rekomendasi</td></tr><tr><td><b>Memutuskan</b></td><td>Manajer</td><td>Manajer</td><td class="hum">Manajer: AI tidak menanggung akibatnya</td></tr></tbody></table>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">03</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 3</span></div><p class="say">“Lihat kolom paling kanan. Kolom itu tidak berubah. Yang berubah hanya kecepatan di kolom tengah.”</p><p class="tip">Tanyakan ke kelas: langkah mana yang paling lama saat mengerjakan tugas Project? Biasanya membersihkan data.</p></div>
+</article>
+<article class="unit" data-title="Empat tingkat analitik" data-block="1 · Sebelum dan sesudah AI" data-at="6">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 1 · Yang tidak berubah: pertanyaannya</div>
+    <h2>Empat pertanyaan analitik tetap sama; AI membuat tingkat atas lebih murah</h2>
+    <div class="stair">
+      <div class="st1"><b>Deskriptif</b><span>Apa yang terjadi?</span><em>Laporan bulanan, dashboard</em></div>
+      <div class="st2"><b>Diagnostik</b><span>Kenapa terjadi?</span><em>Memecah data, bertanya ke lapangan</em></div>
+      <div class="st3"><b>Prediktif</b><span>Apa yang akan terjadi?</span><em>Perkiraan volume, peluang pelanggan berhenti</em></div>
+      <div class="st4"><b>Preskriptif</b><span>Apa yang sebaiknya dilakukan?</span><em>Rute, jadwal, jumlah stok terbaik</em></div>
+    </div>
+    <div class="two-notes">
+      <p data-step="1"><b>Sebelum AI:</b> banyak perusahaan berhenti di deskriptif karena membuat perkiraan butuh ahli dan waktu.</p>
+      <p data-step="2"><b>Sesudah AI:</b> perkiraan sederhana bisa dibuat dalam menit. Tetapi “kenapa” tetap butuh orang yang paham lapangan.</p>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">04</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 6</span></div><p class="say">“Empat pertanyaan ini sudah kita pelajari sebelum UTS. AI tidak menambah pertanyaan baru; AI membuat dua anak tangga atas lebih mudah dicapai.”</p><p class="tip">Kaitkan dengan SI ADI DEMEN BABI: pertanyaan “kenapa” dijawab dengan bertanya ke pengguna, bukan ke AI.</p></div>
+</article>
+<article class="unit" data-title="Tiga posisi AI" data-block="2 · Posisi AI di bisnis" data-at="9">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 2 · Positioning</div>
+    <h2>Sebelum memakai AI, tentukan dulu posisinya</h2>
+    <div class="pos3">
+      <div class="p1"><div class="pk">Posisi 1</div><b>Asisten</b><p>AI menyiapkan, manusia mengerjakan dan memeriksa.</p>
+        <ul><li>Draf balasan email pelanggan</li><li>Ringkasan rapat</li><li>Rumus Excel dari kalimat biasa</li></ul><div class="risk">Akibat salah: kecil, langsung terlihat</div></div>
+      <div class="p2"><div class="pk">Posisi 2</div><b>Penasihat</b><p>AI menyarankan, manusia memutuskan.</p>
+        <ul><li>Perkiraan volume kiriman</li><li>Usulan rute pengiriman</li><li>Daftar pelanggan yang mungkin berhenti</li></ul><div class="risk">Akibat salah: sedang, perlu dicek</div></div>
+      <div class="p3"><div class="pk">Posisi 3</div><b>Pelaksana otomatis</b><p>AI memutuskan sendiri, dalam batas yang ditetapkan.</p>
+        <ul><li>Chatbot cek status resi</li><li>Penandaan transaksi mencurigakan</li><li>Penyortiran paket otomatis</li></ul><div class="risk">Akibat salah: besar, butuh batas dan pengawas</div></div>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">05</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 9</span></div><p class="say">“Posisi yang sama bisa berbeda di tiap fungsi bisnis. Di layanan pelanggan AI bisa jadi pelaksana untuk cek resi, tetapi hanya asisten untuk keluhan serius.”</p></div>
+</article>
+<article class="unit" data-title="Tiga pertanyaan sebelum memakai AI" data-block="2 · Posisi AI di bisnis" data-at="12">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 2 · Cara memilih posisi</div>
+    <h2>Makin mahal akibat salahnya, makin dekat AI ke posisi asisten</h2>
+    <div class="checklist">
+      <div><i>01</i><span><b>Keputusan apa yang dibantu?</b><small>Kalau tidak ada keputusan yang berubah, AI hanya menambah biaya.</small></span></div>
+      <div><i>02</i><span><b>Berapa mahal kalau AI salah?</b><small>Salah menulis draf email: murah. Salah menolak klaim pelanggan: mahal. Ini yang menentukan posisinya.</small></span></div>
+      <div><i>03</i><span><b>Datanya ada, dan boleh dipakai?</b><small>Data pelanggan tidak diunggah ke AI publik. Pakai kamus data, contoh baris, atau AI resmi perusahaan.</small></span></div>
+    </div>
+    <p class="say-line" data-step="1">Siapa pun posisinya, yang menandatangani keputusan tetap manusia.</p>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">06</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 12</span></div><p class="say">“Pertanyaan kedua paling penting. Bayangkan AI salah seratus kali sehari: apakah perusahaan masih baik-baik saja?”</p><p class="tip">Pertanyaan ketiga terkait etika data dan tata kelola AI (Sub-CPMK 12).</p></div>
+</article>
+<article class="unit" data-title="Peta jenis AI" data-block="3 · Jenis AI" data-at="15">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 3 · Istilah yang sering tertukar</div>
+    <h2>AI adalah payung; LLM hanya satu bagian kecil di dalamnya</h2>
+    <div class="ai2 wdg" data-w="peta">
+      <div><div class="nest wnest">
+      <div class="n1" data-layer="ai"><b>Kecerdasan buatan (AI)</b><span>aturan atau belajar dari data</span>
+        <div class="n2" data-layer="ml"><b>Machine learning</b><span>belajar pola dari data</span>
+          <div class="n3" data-layer="dl"><b>Deep learning</b><span>jaringan saraf berlapis</span>
+            <div class="n4" data-layer="gen"><b>AI generatif · LLM</b><span>membuat isi baru</span></div>
+          </div>
+        </div>
+      </div>
+    </div><p class="hint">Klik tiap lapisan. Aturan “jika berat &gt; 30 kg, pakai truk” bukan machine learning: tidak ada yang dipelajari dari data.</p></div>
+      <div class="panel"><div class="pt"></div><p class="pa"></p><div class="rh">Contoh nyata</div><ul class="pc"></ul></div>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">07</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 15</span></div><p class="say">“Klik dari lapisan luar ke dalam. Setiap lapisan dalam juga termasuk lapisan luarnya: LLM adalah deep learning, deep learning adalah machine learning, dan semuanya AI.”</p><p class="tip">Banyak orang menyebut semua AI sebagai ChatGPT. Padahal LLM hanyalah lingkaran paling dalam. Slide 7–15 berisi demo yang bisa diklik; klik di dalam demo tidak memindahkan slide. Bila memakai Jendela proyektor, hasil klik ikut tampil di proyektor.</p></div>
+</article>
+<article class="unit" data-title="Pilih jenis AI dari bentuk data" data-block="3 · Jenis AI" data-at="16">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 3 · Cara cepat memilih</div>
+    <h2>Lihat bentuk datanya, jenis AI-nya ketemu</h2>
+    <div class="pilih wdg" data-w="pilih">
+      <div class="dchips"><div class="rh">Datanya berbentuk …</div><button type="button" class="dchip" data-k="tabel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/></svg><span>Tabel angka</span></button><button type="button" class="dchip" data-k="gambar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l6-5 4 3 3-2 3 3"/></svg><span>Gambar · video</span></button><button type="button" class="dchip" data-k="teks"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h10M5 18h7"/></svg><span>Teks</span></button><button type="button" class="dchip" data-k="suara"><svg viewBox="0 0 24 24"><path d="M4 12v0M7 9v6M10 6v12M13 9v6M16 4v16M19 10v4"/></svg><span>Suara</span></button><button type="button" class="dchip" data-k="riwayat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Riwayat pilihan</span></button></div>
+      <div class="arrow">→</div>
+      <div class="out"><div class="rh">Jenis AI</div><div class="oj"></div><div class="oq"></div><div class="rh">Kasus nyata</div><div class="oc"></div><div class="od"></div></div>
+    </div>
+    <p class="aside">Deep learning adalah “mesin” di balik computer vision, pengenalan suara, dan LLM. Optimasi (rute, jadwal) sering dipakai bersama AI, tetapi sebenarnya matematika.</p>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">08</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 16</span></div><p class="say">“Klik tiap bentuk data. Enam slide berikutnya adalah demo untuk masing-masing.”</p><p class="tip">Cara mengingat: tabel → machine learning, gambar → vision, teks → LLM, suara → pengenalan suara, riwayat → rekomendasi.</p></div>
+</article>
+<article class="unit" data-title="Machine learning: skor kredit" data-block="3 · Jenis AI" data-at="18">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 3 · Machine learning</div>
+    <h2>Machine learning: belajar dari ribuan contoh lama untuk menilai kasus baru</h2>
+    <div class="ai2">
+      <div class="ml wdg" data-w="ml">
+        <div class="mlform"><div class="wt">Coba: pengajuan paylater</div>
+          <label>Penghasilan per bulan <output data-o="inc"></output><input type="range" min="2" max="20" step="1" data-i="inc"></label>
+          <label>Telat bayar 12 bulan terakhir <output data-o="late"></output><input type="range" min="0" max="5" step="1" data-i="late"></label>
+          <label>Lama bekerja <output data-o="ten"></output><input type="range" min="0" max="10" step="1" data-i="ten"></label>
+          <div class="train">Model belajar dari ribuan pengajuan lama beserta status bayarnya.</div></div>
+        <div class="mlout"><div class="wt">Hasil model</div>
+          <div class="pbig"><span class="pv"></span><small>peluang bayar tepat waktu</small></div>
+          <div class="gauge"><i class="z1"></i><i class="z2"></i><i class="z3"></i><b class="gk"></b></div>
+          <div class="gl3"><span>tolak &lt;60</span><span>tinjau 60–80</span><span>setuju ≥80</span></div>
+          <div class="dec"></div>
+          <div class="contrib"></div>
+          <div class="ilu">Bobot ilustrasi, bukan model sungguhan.</div></div>
+      </div>
+      <aside class="real"><div class="rh">Kasus nyata</div><ul><li><b>Skor kredit paylater dan pinjaman</b><span>Keputusan dalam hitungan detik dari riwayat pembayaran.</span></li><li><b>Perkiraan waktu tiba</b><span>Ojek online dan kurir menebak waktu tiba dari jarak, jam, dan kemacetan.</span></li><li><b>Transaksi kartu mencurigakan</b><span>Bank menahan transaksi yang polanya tidak biasa.</span></li></ul><div class="mind"><b>Perlu diingat</b><span>Model belajar dari data masa lalu. Kalau data lama bias, keputusannya ikut bias.</span></div></aside>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">09</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 18</span></div><p class="say">“Geser telat bayar dari 0 ke 2. Peluangnya turun dan keputusannya berubah. Model tidak mengenal orangnya; ia membandingkan dengan pola ribuan pengajuan lama.”</p><p class="tip">Keputusan “ditinjau manusia” adalah AI di posisi penasihat. Kaitkan dengan etika: kalau dulu kelompok tertentu jarang disetujui, model belajar pola itu juga.</p></div>
+</article>
+<article class="unit" data-title="Deep learning: membaca resi" data-block="3 · Jenis AI" data-at="20">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 3 · Deep learning</div>
+    <h2>Deep learning: membaca tulisan tangan yang mustahil dirumuskan dengan aturan</h2>
+    <div class="ai2">
+      <div class="ocr wdg" data-w="ocr">
+        <div class="wbar"><button type="button" class="wb" data-k="img" data-v="jelas">Foto jelas</button><button type="button" class="wb" data-k="img" data-v="buram">Foto buram</button><button type="button" class="wb go" data-k="read" data-v="1">Baca dengan AI</button></div>
+        <div class="ocrrow">
+          <div class="resi"><div class="rtop">RESI · NUSA EKSPRES <span>No. 0418</span></div>
+            <div class="hw"><i>Kepada</i><span>Bu Sari Lestari</span></div><div class="hw"><i>Kota</i><span>Pontianak</span></div>
+            <div class="hw"><i>Telp</i><span>0812-0000-1234</span></div><div class="hw"><i>Berat</i><span>12 kg</span></div><div class="oscan"></div></div>
+          <div class="ores"><div class="wt">Hasil baca</div><table><tbody></tbody></table><div class="onote"></div></div>
+        </div>
+        <div class="net"><span data-l="1">piksel</span><em>→</em><span data-l="2">garis dan lengkung</span><em>→</em><span data-l="3">huruf</span><em>→</em><span data-l="4">kata</span></div>
+      </div>
+      <aside class="real"><div class="rh">Kasus nyata</div><ul><li><b>e-KYC</b><span>Foto KTP dibaca otomatis saat membuka rekening bank digital atau e-wallet.</span></li><li><b>Tilang elektronik (ETLE)</b><span>Kamera membaca pelat nomor kendaraan yang melanggar.</span></li><li><b>Terjemahan lewat kamera</b><span>Arahkan HP ke menu berbahasa asing, teksnya langsung diterjemahkan.</span></li></ul><div class="mind"><b>Perlu diingat</b><span>Butuh contoh sangat banyak dan alasannya sulit dijelaskan. Hasil dengan keyakinan rendah dicek manusia.</span></div></aside>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">10</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 20</span></div><p class="say">“Klik Foto jelas lalu Baca dengan AI. Ulangi dengan Foto buram. Perhatikan angka keyakinan: di bawah 80%, sistem meminta manusia memeriksa.”</p><p class="tip">Tidak ada yang menulis aturan “huruf a bentuknya begini”. Jaringan berlapis belajar sendiri dari jutaan contoh tulisan: lapis awal melihat garis, lapis berikutnya huruf, lalu kata. Deep learning adalah mesin di balik vision, suara, dan LLM.</p></div>
+</article>
+<article class="unit" data-title="Computer vision: buka kunci wajah" data-block="3 · Jenis AI" data-at="21">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 3 · Computer vision</div>
+    <h2>Computer vision: HP mengenali wajah pemiliknya dalam sekejap</h2>
+    <div class="ai2">
+      <div class="wface wdg" data-w="face" data-mode="">
+        <svg class="phone" viewBox="0 0 180 360" role="img" aria-label="HP dengan buka kunci wajah">
+  <rect x="3" y="3" width="174" height="354" rx="26" class="ph-body"/>
+  <rect x="11" y="13" width="158" height="334" rx="19" class="ph-scr"/>
+  <g class="homeui"><text x="90" y="70" class="ph-time">07:30</text><text x="90" y="92" class="ph-date">Selamat pagi</text><rect x="26" y="112" width="26" height="26" rx="7" class="app a0"/><rect x="60" y="112" width="26" height="26" rx="7" class="app a1"/><rect x="94" y="112" width="26" height="26" rx="7" class="app a2"/><rect x="128" y="112" width="26" height="26" rx="7" class="app a3"/><rect x="26" y="152" width="26" height="26" rx="7" class="app a4"/><rect x="60" y="152" width="26" height="26" rx="7" class="app a0"/><rect x="94" y="152" width="26" height="26" rx="7" class="app a1"/><rect x="128" y="152" width="26" height="26" rx="7" class="app a2"/><rect x="26" y="192" width="26" height="26" rx="7" class="app a3"/><rect x="60" y="192" width="26" height="26" rx="7" class="app a4"/><rect x="94" y="192" width="26" height="26" rx="7" class="app a0"/><rect x="128" y="192" width="26" height="26" rx="7" class="app a1"/><rect x="26" y="232" width="26" height="26" rx="7" class="app a2"/><rect x="60" y="232" width="26" height="26" rx="7" class="app a3"/><rect x="94" y="232" width="26" height="26" rx="7" class="app a4"/><rect x="128" y="232" width="26" height="26" rx="7" class="app a0"/></g>
+  <g class="lockui"><text x="90" y="62" class="ph-time">07:30</text><text x="90" y="78" class="ph-date">Jumat, 11 Desember</text></g>
+  <g class="face f-owner"><g><path d="M58 214 Q90 230 122 214 L146 262 L34 262Z" class="sh1"/><ellipse cx="90" cy="168" rx="37" ry="46" class="sk1"/><path d="M52 160 Q50 114 90 112 Q130 114 128 160 Q120 134 90 134 Q60 134 52 160Z" class="hr1"/><path d="M70 156 Q76 152 84 155M96 155 Q104 152 110 156" class="ln"/><circle cx="76" cy="166" r="3"/><circle cx="104" cy="166" r="3"/><path d="M90 170 L86 182 Q90 185 94 182" class="ln"/><path d="M78 193 Q90 202 102 193" class="ln"/></g></g>
+  <g class="face f-other"><g><path d="M58 214 Q90 230 122 214 L146 262 L34 262Z" class="sh2"/><path d="M46 172 Q42 112 90 110 Q138 112 134 172 L138 222 Q126 196 126 160 Q118 132 90 132 Q62 132 54 160 Q54 196 42 222Z" class="hr2"/><ellipse cx="90" cy="168" rx="36" ry="45" class="sk2"/><path d="M54 160 Q58 128 90 128 Q122 128 126 160 Q116 140 90 140 Q64 140 54 160Z" class="hr2"/><circle cx="76" cy="167" r="9" class="gl"/><circle cx="104" cy="167" r="9" class="gl"/><path d="M85 167h10" class="gl"/><circle cx="76" cy="167" r="2.6"/><circle cx="104" cy="167" r="2.6"/><path d="M90 172 L87 183 Q90 185 93 183" class="ln"/><path d="M80 196 L100 196" class="ln"/></g></g>
+  <g class="face f-photo"><g transform="rotate(-6 90 170)"><rect x="40" y="104" width="100" height="136" class="photo"/>
+     <g transform="translate(18 34) scale(.8)"><g><path d="M58 214 Q90 230 122 214 L146 262 L34 262Z" class="sh1"/><ellipse cx="90" cy="168" rx="37" ry="46" class="sk1"/><path d="M52 160 Q50 114 90 112 Q130 114 128 160 Q120 134 90 134 Q60 134 52 160Z" class="hr1"/><path d="M70 156 Q76 152 84 155M96 155 Q104 152 110 156" class="ln"/><circle cx="76" cy="166" r="3"/><circle cx="104" cy="166" r="3"/><path d="M90 170 L86 182 Q90 185 94 182" class="ln"/><path d="M78 193 Q90 202 102 193" class="ln"/></g></g><text x="90" y="234" class="ph-ptag">FOTO CETAK</text></g></g>
+  <g class="fgeo"><rect x="48" y="112" width="84" height="112" rx="8" class="fbox"/><g class="fdots"><circle cx="70" cy="166" r="2.1" style="--d:0ms"/><circle cx="82" cy="166" r="2.1" style="--d:35ms"/><circle cx="98" cy="166" r="2.1" style="--d:70ms"/><circle cx="110" cy="166" r="2.1" style="--d:105ms"/><circle cx="68" cy="156" r="2.1" style="--d:140ms"/><circle cx="84" cy="155" r="2.1" style="--d:175ms"/><circle cx="96" cy="155" r="2.1" style="--d:210ms"/><circle cx="112" cy="156" r="2.1" style="--d:245ms"/><circle cx="90" cy="172" r="2.1" style="--d:280ms"/><circle cx="86" cy="182" r="2.1" style="--d:315ms"/><circle cx="94" cy="182" r="2.1" style="--d:350ms"/><circle cx="90" cy="186" r="2.1" style="--d:385ms"/><circle cx="78" cy="193" r="2.1" style="--d:420ms"/><circle cx="84" cy="197" r="2.1" style="--d:455ms"/><circle cx="90" cy="199" r="2.1" style="--d:490ms"/><circle cx="96" cy="197" r="2.1" style="--d:525ms"/><circle cx="102" cy="193" r="2.1" style="--d:560ms"/><circle cx="56" cy="170" r="2.1" style="--d:595ms"/><circle cx="58" cy="186" r="2.1" style="--d:630ms"/><circle cx="64" cy="200" r="2.1" style="--d:665ms"/><circle cx="74" cy="210" r="2.1" style="--d:700ms"/><circle cx="90" cy="214" r="2.1" style="--d:735ms"/><circle cx="106" cy="210" r="2.1" style="--d:770ms"/><circle cx="116" cy="200" r="2.1" style="--d:805ms"/><circle cx="122" cy="186" r="2.1" style="--d:840ms"/><circle cx="124" cy="170" r="2.1" style="--d:875ms"/><circle cx="90" cy="140" r="2.1" style="--d:910ms"/><circle cx="74" cy="144" r="2.1" style="--d:945ms"/><circle cx="106" cy="144" r="2.1" style="--d:980ms"/><circle cx="66" cy="180" r="2.1" style="--d:1015ms"/><circle cx="114" cy="180" r="2.1" style="--d:1050ms"/></g>
+     <rect x="44" y="110" width="92" height="3" class="fscan"/></g>
+  <g class="lock"><rect x="80" y="296" width="20" height="16" rx="3"/><path class="shackle" d="M84 296 v-6 a6 6 0 0 1 12 0 v6"/></g>
+  <circle cx="90" cy="26" r="3.6" class="ph-cam"/>
+  <rect x="24" y="318" width="132" height="20" rx="10" class="ph-ban"/><text x="90" y="332" class="ph-msg"></text>
+</svg>
+        <div class="fside">
+          <div class="wbar col"><div class="wt">Siapa yang memegang HP?</div><button type="button" class="wb" data-k="mode" data-v="owner">Pemilik HP</button><button type="button" class="wb" data-k="mode" data-v="other">Orang lain</button><button type="button" class="wb" data-k="mode" data-v="photo">Foto pemilik</button></div>
+          <ol class="pipe"><li data-i="1"><b>Deteksi wajah</b><span class="d1">Ada wajah di depan kamera?</span></li>
+            <li data-i="2"><b>Petakan titik wajah</b><span class="d2">Jarak mata, hidung, rahang</span></li>
+            <li data-i="3"><b>Bandingkan</b><span class="d3">dengan wajah yang tersimpan</span></li>
+            <li data-i="4"><b>Putuskan</b><span class="d4">di atas ambang 90% → buka</span></li></ol>
+        </div>
+      </div>
+      <aside class="real"><div class="rh">Kasus nyata</div><ul><li><b>Face ID iPhone dan Android</b><span>Buka kunci HP dan konfirmasi pembayaran dengan wajah.</span></li><li><b>Boarding kereta</b><span>Gerbang pengenalan wajah di sejumlah stasiun KAI.</span></li><li><b>Verifikasi selfie</b><span>Mencocokkan selfie dengan foto KTP saat membuka rekening bank digital.</span></li></ul><div class="mind"><b>Perlu diingat</b><span>Wajah adalah data pribadi yang tidak bisa diganti seperti kata sandi. Simpan dan pakai dengan izin.</span></div></aside>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">11</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 21</span></div><p class="say">“Klik Pemilik HP, lalu Orang lain, lalu Foto pemilik. Setiap kali, ikuti empat langkahnya: deteksi, petakan, bandingkan, putuskan.”</p><p class="tip">HP dengan sensor kedalaman (misalnya Face ID) mengukur bentuk 3D wajah sehingga foto ditolak. Buka kunci wajah yang hanya memakai kamera depan biasa lebih mudah tertipu; karena itu aplikasi bank biasanya meminta gerakan seperti berkedip atau menoleh.</p></div>
+</article>
+<article class="unit" data-title="Computer vision: planogram rak" data-block="3 · Jenis AI" data-at="23">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 3 · Computer vision di toko</div>
+    <h2>Satu foto rak menjadi angka: kepatuhan planogram dan share of shelf</h2>
+    <div class="plano wdg" data-w="plano">
+      <div class="pl-left"><div class="wbar"><button type="button" class="wb" data-k="toko" data-v="A">Rak toko A</button><button type="button" class="wb" data-k="toko" data-v="B">Rak toko B</button><button type="button" class="wb go" data-k="scan" data-v="1">Pindai foto rak</button>
+        <span class="legend"><i class="lg ok"></i>sesuai <i class="lg bad"></i>pesaing / kosong <i class="lg mis"></i>salah posisi</span></div>
+        <svg class="shelf" viewBox="0 0 600 290" role="img" aria-label="Foto rak toko dengan hasil deteksi planogram">
+  <rect x="8" y="6" width="584" height="278" rx="6" class="shelf-bg"/><rect x="12" y="96" width="576" height="8" class="board"/><rect x="12" y="184" width="576" height="8" class="board"/><rect x="12" y="272" width="576" height="8" class="board"/>
+  <g class="packs"></g><g class="boxes"></g><rect x="10" y="8" width="5" height="274" class="sscan"/>
+</svg></div>
+      <div class="pl-right"><div class="kpis"><div><b class="k1">–</b><span>kepatuhan planogram</span></div><div><b class="k2">–</b><span>share of shelf Renyah</span></div><div><b class="k3">–</b><span>slot kosong</span></div></div>
+        <div class="rh">Tugas untuk sales</div><ul class="tasks"><li class="muted">Klik “Pindai foto rak”.</li></ul></div>
+    </div>
+    <div class="realrow"><span class="rh">Kasus nyata</span><span><b>Aplikasi sales FMCG</b> memotret rak, menghitung planogram dan share of shelf</span><span><b>Kamera rak</b> di toko modern memberi tahu stok kosong</span><span><b>Timbangan swalayan</b> yang mengenali buah tanpa barcode</span></div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">12</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 23</span></div><p class="say">“Pilih Rak toko A, klik Pindai. Lalu Rak toko B. Toko B terlihat penuh, tetapi kepatuhannya hanya 72% dan share of shelf merek kita 56%.”</p><p class="tip">Dulu ini dicek dengan formulir dan mata. Sekarang satu foto per toko, supervisor melihat semua toko di dashboard. Posisi AI: AI menghitung, supervisor memutuskan tindakan. Foto miring atau gelap menurunkan akurasi; angka yang dipakai untuk insentif sales perlu dicek. Merek Renyah dan Garing fiktif.</p></div>
+</article>
+<article class="unit" data-title="LLM: kata berikutnya" data-block="3 · Jenis AI" data-at="25">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 3 · LLM (model bahasa besar)</div>
+    <h2>LLM menyusun kata yang paling mungkin, bukan kata yang sudah dicek</h2>
+    <div class="ai2">
+      <div class="llm wdg" data-w="llm">
+        <div class="wt">Perintah: “Jelaskan kenapa penjualan Juli turun.”</div>
+        <div class="sent"></div>
+        <div class="cands"></div>
+        <div class="wbar"><button type="button" class="wb go" data-k="next" data-v="1">Kata berikutnya</button><button type="button" class="wb" data-k="reset" data-v="1">Ulang</button><span class="ilu">Angka peluang ilustrasi</span></div>
+        <div class="warn"></div>
+      </div>
+      <aside class="real"><div class="rh">Kasus nyata</div><ul><li><b>ChatGPT, Claude, Gemini</b><span>Menulis, meringkas, dan menjelaskan dari kalimat biasa.</span></li><li><b>Ringkasan ulasan</b><span>Ratusan ulasan atau keluhan diringkas menjadi beberapa tema.</span></li><li><b>Draf kerja</b><span>Email, laporan, dan rumus Excel disusun dari permintaan biasa.</span></li></ul><div class="mind"><b>Perlu diingat</b><span>Fasih tidak sama dengan benar. Beri AI data aslinya, minta ia menulis hanya dari data itu, lalu cek angkanya.</span></div></aside>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">13</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 25</span></div><p class="say">“Klik Kata berikutnya beberapa kali. Kalimatnya terdengar meyakinkan, padahal model tidak pernah melihat data penjualan Juli. “Musim hujan” dipilih karena sering muncul setelah “turun karena”.”</p><p class="tip">Kaitkan dengan SI ADI DEMEN BABI: pertanyaan “mengapa” dijawab dengan data dan bertanya ke lapangan, bukan dengan menebak lewat AI.</p></div>
+</article>
+<article class="unit" data-title="Pengenalan suara: rapat menjadi tugas" data-block="3 · Jenis AI" data-at="26">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 3 · Pengenalan suara</div>
+    <h2>Pengenalan suara: rapat berubah menjadi teks, lalu menjadi daftar tugas</h2>
+    <div class="ai2">
+      <div class="voice wdg" data-w="suara">
+        <div class="wbar"><button type="button" class="wb" data-k="env" data-v="tenang">Ruang tenang</button><button type="button" class="wb" data-k="env" data-v="bising">Ruang bising</button><button type="button" class="wb go" data-k="play" data-v="1">Putar rekaman rapat</button></div>
+        <div class="wave"><i style="--h:0.3;--d:0ms"></i><i style="--h:0.5;--d:53ms"></i><i style="--h:0.8;--d:106ms"></i><i style="--h:0.6;--d:159ms"></i><i style="--h:0.9;--d:212ms"></i><i style="--h:0.4;--d:265ms"></i><i style="--h:0.7;--d:318ms"></i><i style="--h:1;--d:371ms"></i><i style="--h:0.6;--d:424ms"></i><i style="--h:0.3;--d:477ms"></i><i style="--h:0.5;--d:530ms"></i><i style="--h:0.9;--d:583ms"></i><i style="--h:0.7;--d:636ms"></i><i style="--h:0.4;--d:689ms"></i><i style="--h:0.8;--d:42ms"></i><i style="--h:0.6;--d:95ms"></i><i style="--h:0.3;--d:148ms"></i><i style="--h:0.7;--d:201ms"></i><i style="--h:0.9;--d:254ms"></i><i style="--h:0.5;--d:307ms"></i><i style="--h:0.4;--d:360ms"></i><i style="--h:0.8;--d:413ms"></i><i style="--h:0.6;--d:466ms"></i><i style="--h:0.9;--d:519ms"></i><i style="--h:0.3;--d:572ms"></i><i style="--h:0.5;--d:625ms"></i><i style="--h:0.7;--d:678ms"></i><i style="--h:0.4;--d:31ms"></i><i style="--h:0.8;--d:84ms"></i><i style="--h:0.6;--d:137ms"></i><i style="--h:0.5;--d:190ms"></i><i style="--h:0.9;--d:243ms"></i><i style="--h:0.4;--d:296ms"></i><i style="--h:0.6;--d:349ms"></i><i style="--h:0.3;--d:402ms"></i><i style="--h:0.5;--d:455ms"></i></div>
+        <div class="vrow"><div class="trans"><div class="wt">1 · Suara → teks</div><p class="tx"></p></div>
+          <div class="extract"><div class="wt">2 · Teks → keputusan dan tugas</div><div class="ex"></div></div></div>
+      </div>
+      <aside class="real"><div class="rh">Kasus nyata</div><ul><li><b>Asisten suara</b><span>Google Assistant dan Siri menjalankan perintah lisan.</span></li><li><b>Transkrip rapat</b><span>Rapat online otomatis menjadi teks dan ringkasan.</span></li><li><b>Voice picking di gudang</b><span>Pekerja menerima instruksi dan mengonfirmasi lewat headset, tangan tetap bebas.</span></li></ul><div class="mind"><b>Perlu diingat</b><span>Bising, logat, dan istilah khusus menurunkan akurasi. Angka dan nama paling sering salah dengar.</span></div></aside>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">14</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 26</span></div><p class="say">“Putar di Ruang tenang, lalu di Ruang bising. “Dua puluh” terdengar “dua belas”: satu kata salah, keputusan stoknya ikut salah.”</p><p class="tip">Ini gabungan dua jenis AI: pengenalan suara mengubah suara menjadi teks, lalu LLM menyusun keputusan dan tugas dari teks itu.</p></div>
+</article>
+<article class="unit" data-title="Sistem rekomendasi" data-block="3 · Jenis AI" data-at="28">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 3 · Sistem rekomendasi</div>
+    <h2>Sistem rekomendasi: “yang membeli ini, biasanya juga membeli itu”</h2>
+    <div class="ai2">
+      <div class="rekom wdg" data-w="rekom">
+        <div class="wt">Klik produk untuk dimasukkan ke keranjang</div>
+        <div class="prods"><button type="button" class="prod" data-k="mi"><span class="em">🍜</span><span>Mi instan</span></button><button type="button" class="prod" data-k="telur"><span class="em">🥚</span><span>Telur</span></button><button type="button" class="prod" data-k="kopi"><span class="em">☕</span><span>Kopi sachet</span></button><button type="button" class="prod" data-k="gula"><span class="em">🍚</span><span>Gula pasir</span></button><button type="button" class="prod" data-k="susu"><span class="em">🥛</span><span>Susu kental</span></button><button type="button" class="prod" data-k="roti"><span class="em">🍞</span><span>Roti tawar</span></button><button type="button" class="prod" data-k="selai"><span class="em">🍓</span><span>Selai</span></button><button type="button" class="prod" data-k="sabun"><span class="em">🧼</span><span>Sabun cuci</span></button></div>
+        <div class="rrow"><div class="cart"><div class="rh">Keranjang</div><div class="cl"></div></div>
+          <div class="recs"><div class="rh">Rekomendasi untuk Anda</div><ol></ol><div class="ilu">Persentase ilustrasi</div></div></div>
+      </div>
+      <aside class="real"><div class="rh">Kasus nyata</div><ul><li><b>“Rekomendasi untukmu”</b><span>Marketplace menyarankan produk dari riwayat belanja dan klik.</span></li><li><b>Netflix dan Spotify</b><span>Menyarankan tontonan dan lagu berikutnya.</span></li><li><b>Saran pesanan sales</b><span>Aplikasi sales FMCG menyarankan produk dan jumlah untuk tiap toko.</span></li></ul><div class="mind"><b>Perlu diingat</b><span>Rekomendasi cenderung menyarankan yang mirip dengan masa lalu. Produk baru sulit muncul tanpa didorong.</span></div></aside>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">15</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 28</span></div><p class="say">“Klik Kopi sachet: rekomendasinya Gula dan Susu. Tambahkan Roti tawar: Selai naik. Kosongkan keranjang: tanpa riwayat, sistem hanya bisa menampilkan produk terlaris.”</p><p class="tip">Pelanggan baru tanpa riwayat disebut masalah cold start.</p></div>
+</article>
+<article class="unit" data-title="Forecast singkat" data-block="4 · Forecast singkat" data-at="30">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 4 · Forecast in a nutshell</div>
+    <h2>Setiap metode menjawab satu jenis pertanyaan</h2>
+    <div class="m6">
+      <div><i>Berapa?</i><b>Regresi</b><span>Hasilnya angka. Contoh: berapa kiriman bulan depan?</span></div>
+      <div><i>Yang mana? Ya atau tidak?</i><b>Klasifikasi</b><span>Hasilnya kelompok dan peluangnya. Contoh: pelanggan ini akan berhenti atau tidak?</span></div>
+      <div><i>Jika … maka …</i><b>Pohon keputusan</b><span>Klasifikasi atau regresi dalam bentuk aturan bercabang yang mudah dibaca.</span></div>
+      <div><i>Coba, dinilai, perbaiki</i><b>Reinforcement learning</b><span>Belajar dari hadiah dan hukuman. Contoh: robot gudang mencari jalur tercepat.</span></div>
+      <div><i>Polanya berulang?</i><b>Deret waktu</b><span>Membaca tren dan musim dari data per bulan. Contoh: perkiraan Jan–Mar.</span></div>
+      <div><i>Siapa mirip siapa?</i><b>Pengelompokan</b><span>Tanpa jawaban benar di awal. Contoh: segmen pelanggan.</span></div>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">16</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 30</span></div><p class="say">“Jangan hafalkan nama metodenya dulu. Hafalkan pertanyaannya. Dari pertanyaan, metodenya ketemu.”</p><p class="tip">Regresi dan korelasi sudah dibahas sebelum UTS (Sub-CPMK 7); hari ini kita menambah sisanya secara singkat.</p></div>
+</article>
+<article class="unit" data-title="Contoh pohon keputusan" data-block="4 · Forecast singkat" data-at="32">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 4 · Pohon keputusan</div>
+    <h2>Pohon keputusan: aturan jika–maka yang dipelajari dari data</h2>
+    <div class="svgwrap"><svg class="ch" viewBox="0 0 760 330" role="img" aria-label="Pohon keputusan: apakah pelanggan akan memesan lagi bulan depan"><line x1="380" y1="50" x2="200" y2="135" class="ed"/><text x="270" y="84" text-anchor="middle" class="et">Ya</text><line x1="380" y1="50" x2="560" y2="135" class="ed"/><text x="490" y="84" text-anchor="middle" class="et">Tidak</text><line x1="200" y1="155" x2="105" y2="250" class="ed"/><text x="135" y="205" text-anchor="middle" class="et">Tidak</text><line x1="200" y1="155" x2="295" y2="250" class="ed"/><text x="268" y="205" text-anchor="middle" class="et">Ya</text><line x1="560" y1="155" x2="465" y2="250" class="ed"/><text x="495" y="205" text-anchor="middle" class="et">Ya</text><line x1="560" y1="155" x2="655" y2="250" class="ed"/><text x="628" y="205" text-anchor="middle" class="et">Tidak</text><rect x="215.0" y="10" width="330" height="40" rx="6" class="nd root"/><text x="380" y="35" text-anchor="middle" class="nt">Memesan ≥ 3 kali bulan ini?</text><rect x="50.0" y="115" width="300" height="40" rx="6" class="nd"/><text x="200" y="140" text-anchor="middle" class="nt">Ada keluhan belum selesai?</text><rect x="435.0" y="115" width="250" height="40" rx="6" class="nd"/><text x="560" y="140" text-anchor="middle" class="nt">Pelanggan kontrak?</text><rect x="27" y="250" width="156" height="52" rx="6" class="lf"/><text x="105" y="273" text-anchor="middle" class="lp">85%</text><text x="105" y="292" text-anchor="middle" class="ls">memesan lagi</text><rect x="217" y="250" width="156" height="52" rx="6" class="lf"/><text x="295" y="273" text-anchor="middle" class="lp">40%</text><text x="295" y="292" text-anchor="middle" class="ls">memesan lagi</text><rect x="387" y="250" width="156" height="52" rx="6" class="lf"/><text x="465" y="273" text-anchor="middle" class="lp">70%</text><text x="465" y="292" text-anchor="middle" class="ls">memesan lagi</text><rect x="577" y="250" width="156" height="52" rx="6" class="lf"/><text x="655" y="273" text-anchor="middle" class="lp">25%</text><text x="655" y="292" text-anchor="middle" class="ls">memesan lagi</text></svg></div>
+    <p class="aside">Pertanyaan: apakah pelanggan akan memesan lagi bulan depan? Angka ilustrasi. Komputer memilih sendiri pertanyaan cabang yang paling memisahkan.</p>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">17</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 32</span></div><p class="say">“Kelebihannya: manajer bisa membaca alasannya. Kalau hasilnya “40%”, kita tahu kenapa: ada keluhan yang belum selesai.”</p><p class="tip">Tanyakan: tindakan apa yang paling masuk akal untuk kelompok 40%? Jawaban: selesaikan keluhannya dulu.</p></div>
+</article>
+<article class="unit" data-title="Forecast adalah rentang" data-block="4 · Forecast singkat" data-at="34">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 4 · Cara membaca perkiraan</div>
+    <h2>Perkiraan adalah rentang, bukan janji</h2>
+    <div class="two w">
+      <div class="svgwrap"><svg class="ch" viewBox="0 0 640 280" role="img" aria-label="Ilustrasi: perkiraan melebar makin jauh ke depan"><line x1="30" x2="620" y1="244" y2="244" class="g"/><line x1="384.0" x2="384.0" y1="20" y2="244" class="g v"/><text x="378.0" y="32" class="ax" text-anchor="end">sudah terjadi</text><text x="390.0" y="32" class="ax">perkiraan</text><path d="M384.0,128.9 L423.3,115.2 L462.7,101.5 L502.0,87.8 L541.3,74.1 L580.7,60.4 L620.0,46.8 L620.0,184.9 L580.7,178.7 L541.3,172.4 L502.0,166.2 L462.7,160.0 L423.3,153.8 L384.0,147.6 Z" class="band"/><path d="M30.0,175.6 L69.3,166.2 L108.7,181.8 L148.0,156.9 L187.3,169.3 L226.7,150.7 L266.0,160.0 L305.3,141.3 L344.7,153.8 L384.0,138.2" class="run"/><path d="M384.0,138.2 L423.3,134.5 L462.7,130.8 L502.0,127.0 L541.3,123.3 L580.7,119.6 L620.0,115.8" class="fc"/><text x="616.0" y="40.8" class="lab" text-anchor="end">makin jauh, makin lebar</text><text x="325.0" y="270" class="ax" text-anchor="middle">waktu →</text></svg></div>
+      <div class="rules">
+        <p><b>Seperti ramalan cuaca.</b> “Peluang hujan 70%” tidak berarti pasti hujan.</p>
+        <p data-step="1"><b>Sebutkan rentangnya.</b> “Sekitar 370, kemungkinan antara 320 dan 425.”</p>
+        <p data-step="2"><b>Sebutkan asumsinya.</b> “Dengan anggapan pola tahun lalu berlanjut.”</p>
+        <p data-step="3"><b>Perbarui.</b> Saat data bulan baru masuk, hitung ulang.</p>
+      </div>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">18</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 34</span></div><p class="say">“Manajer yang diberi satu angka akan menganggapnya janji. Beri rentang, supaya keputusan disiapkan untuk kemungkinan atas dan bawah.”</p></div>
+</article>
+<article class="unit" data-title="Lempar dadu" data-block="5 · Lempar dadu" data-at="36">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 5 · Garis asimtot</div>
+    <h2>Makin sering dilempar, peluangnya naik mendekati 6/6, tetapi tidak pernah sampai</h2>
+    <div class="dice">
+      <div class="svgwrap"><svg class="ch" viewBox="0 0 760 330" role="img" aria-label="Peluang paling sedikit sekali dapat angka 6 naik mendekati 100 persen tetapi tidak pernah sampai"><line x1="56" x2="736" y1="286.0" y2="286.0" class="g"/><text x="48" y="290.0" class="ax" text-anchor="end">0%</text><line x1="56" x2="736" y1="220.0" y2="220.0" class="g"/><text x="48" y="224.0" class="ax" text-anchor="end">25%</text><line x1="56" x2="736" y1="154.0" y2="154.0" class="g"/><text x="48" y="158.0" class="ax" text-anchor="end">50%</text><line x1="56" x2="736" y1="88.0" y2="88.0" class="g"/><text x="48" y="92.0" class="ax" text-anchor="end">75%</text><text x="48" y="26.0" class="ax" text-anchor="end">100%</text><text x="56.0" y="304" class="ax" text-anchor="middle">0</text><text x="137.6" y="304" class="ax" text-anchor="middle">6</text><text x="219.2" y="304" class="ax" text-anchor="middle">12</text><text x="382.4" y="304" class="ax" text-anchor="middle">24</text><text x="545.6" y="304" class="ax" text-anchor="middle">36</text><text x="736.0" y="304" class="ax" text-anchor="middle">50</text><text x="396.0" y="324" class="ax" text-anchor="middle">jumlah lemparan</text><line x1="56" x2="736" y1="22.0" y2="22.0" class="asym"/><text x="732" y="15.0" class="lab gold" text-anchor="end">6/6 = 100% = pasti</text><g data-step="2"><line x1="56.0" y1="286.0" x2="137.6" y2="22.0" class="wrongline"/></g><g data-step="1"><line x1="341.6" x2="375.6" y1="175.1" y2="175.1" class="run"/><text x="385.6" y="180.1" class="lab">hitungan sebenarnya</text></g><g data-step="2"><line x1="341.6" x2="375.6" y1="201.1" y2="201.1" class="wrongline"/><text x="385.6" y="206.1" class="lab bad">tebakan keliru: 6 × 1/6 = 6/6</text></g><g data-step="5"><line x1="341.6" x2="375.6" y1="227.1" y2="227.1" class="asym"/><text x="385.6" y="232.1" class="lab gold">garis asimtot 100%: didekati, tidak pernah disentuh</text></g><g data-step="1"><path d="M56.0,286.0 L56.3,284.8 L56.7,283.6 L57.0,282.4 L57.4,281.2 L57.7,280.1 L58.0,278.9 L58.4,277.7 L58.7,276.5 L59.1,275.4 L59.4,274.2 L59.7,273.1 L60.1,271.9 L60.4,270.8 L60.8,269.7 L61.1,268.6 L61.4,267.4 L61.8,266.3 L62.1,265.2 L62.5,264.1 L62.8,263.0 L63.1,261.9 L63.5,260.8 L63.8,259.7 L64.2,258.6 L64.5,257.6 L64.8,256.5 L65.2,255.4 L65.5,254.4 L65.9,253.3 L66.2,252.3 L66.5,251.2 L66.9,250.2 L67.2,249.1 L67.6,248.1 L67.9,247.1 L68.2,246.0 L68.6,245.0 L68.9,244.0 L69.3,243.0 L69.6,242.0" class="run"/><circle cx="69.6" cy="242.0" r="4.5" class="dot"/><text x="77.6" y="264.0" class="lab" text-anchor="start">16,7%</text></g><g data-step="2"><path d="M69.6,242.0 L71.3,237.0 L73.0,232.2 L74.7,227.5 L76.4,222.8 L78.1,218.3 L79.8,213.9 L81.5,209.6 L83.2,205.3 L84.9,201.2 L86.6,197.2 L88.3,193.2 L90.0,189.4 L91.7,185.6 L93.4,181.9 L95.1,178.3 L96.8,174.8 L98.5,171.3 L100.2,168.0 L101.9,164.7 L103.6,161.5 L105.3,158.3 L107.0,155.3 L108.7,152.2 L110.4,149.3 L112.1,146.4 L113.8,143.6 L115.5,140.9 L117.2,138.2 L118.9,135.6 L120.6,133.0 L122.3,130.5 L124.0,128.1 L125.7,125.7 L127.4,123.4 L129.1,121.1 L130.8,118.9 L132.5,116.7 L134.2,114.5 L135.9,112.5 L137.6,110.4" class="run"/><circle cx="137.6" cy="110.4" r="4.5" class="dot"/><text x="145.6" y="132.4" class="lab" text-anchor="start">66,5%</text></g><g data-step="3"><path d="M137.6,110.4 L139.6,108.0 L141.7,105.7 L143.7,103.4 L145.8,101.3 L147.8,99.1 L149.8,97.0 L151.9,95.0 L153.9,93.0 L156.0,91.1 L158.0,89.3 L160.0,87.4 L162.1,85.7 L164.1,84.0 L166.2,82.3 L168.2,80.7 L170.2,79.1 L172.3,77.5 L174.3,76.0 L176.4,74.6 L178.4,73.2 L180.4,71.8 L182.5,70.4 L184.5,69.1 L186.6,67.9 L188.6,66.6 L190.6,65.4 L192.7,64.3 L194.7,63.1 L196.8,62.0 L198.8,60.9 L200.8,59.9 L202.9,58.9 L204.9,57.9 L207.0,56.9 L209.0,55.9 L211.0,55.0 L213.1,54.1 L215.1,53.3 L217.2,52.4 L219.2,51.6" class="run"/><circle cx="219.2" cy="51.6" r="4.5" class="dot"/><text x="227.2" y="69.6" class="lab" text-anchor="start">88,8%</text></g><g data-step="4"><path d="M219.2,51.6 L223.3,50.0 L227.4,48.5 L231.4,47.1 L235.5,45.8 L239.6,44.5 L243.7,43.3 L247.8,42.2 L251.8,41.1 L255.9,40.1 L260.0,39.1 L264.1,38.2 L268.2,37.4 L272.2,36.5 L276.3,35.8 L280.4,35.0 L284.5,34.3 L288.6,33.7 L292.6,33.1 L296.7,32.5 L300.8,31.9 L304.9,31.4 L309.0,30.9 L313.0,30.4 L317.1,30.0 L321.2,29.5 L325.3,29.1 L329.4,28.8 L333.4,28.4 L337.5,28.1 L341.6,27.7 L345.7,27.4 L349.8,27.1 L353.8,26.9 L357.9,26.6 L362.0,26.4 L366.1,26.1 L370.2,25.9 L374.2,25.7 L378.3,25.5 L382.4,25.3" class="run"/><circle cx="382.4" cy="25.3" r="4.5" class="dot"/><text x="390.4" y="43.3" class="lab" text-anchor="start">98,7%</text></g><g data-step="5"><path d="M382.4,25.3 L391.2,24.9 L400.1,24.6 L408.9,24.3 L417.8,24.1 L426.6,23.8 L435.4,23.6 L444.3,23.4 L453.1,23.3 L462.0,23.1 L470.8,23.0 L479.6,22.9 L488.5,22.8 L497.3,22.7 L506.2,22.6 L515.0,22.6 L523.8,22.5 L532.7,22.4 L541.5,22.4 L550.4,22.3 L559.2,22.3 L568.0,22.3 L576.9,22.2 L585.7,22.2 L594.6,22.2 L603.4,22.2 L612.2,22.2 L621.1,22.1 L629.9,22.1 L638.8,22.1 L647.6,22.1 L656.4,22.1 L665.3,22.1 L674.1,22.1 L683.0,22.1 L691.8,22.1 L700.6,22.0 L709.5,22.0 L718.3,22.0 L727.2,22.0 L736.0,22.0" class="run"/><circle cx="736.0" cy="22.0" r="4.5" class="dot"/><text x="728.0" y="40.0" class="lab" text-anchor="end">99,99%</text></g></svg></div>
+      <div><table class="calc dt"><thead><tr><th>Lemparan</th><th>Peluang paling sedikit sekali dapat 6</th></tr></thead><tbody><tr data-step="1"><td>1</td><td><b>16,7%</b></td></tr><tr data-step="2"><td>6</td><td><b>66,5%</b></td></tr><tr data-step="3"><td>12</td><td><b>88,8%</b></td></tr><tr data-step="4"><td>24</td><td><b>98,7%</b></td></tr><tr data-step="5"><td>50</td><td><b>99,99%</b></td></tr></tbody></table>
+        <p class="aside" data-step="5">Peluang <b>tiap lemparan</b> tetap 1/6; dadu tidak punya ingatan. Yang naik adalah peluang <b>paling sedikit sekali</b> dapat 6 dari semua lemparan.</p></div>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">19</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 36</span></div><p class="say">“Tanyakan dulu: kalau dadu saya lempar 6 kali, berapa peluang paling sedikit sekali keluar angka 6? Biasanya dijawab 6 kali 1/6 sama dengan 6/6, alias pasti. Lalu buka satu per satu.”</p><p class="tip">Cara hitung tanpa rumus rumit: hitung kebalikannya. Tidak dapat 6 dalam satu lemparan = 5/6. Enam kali berturut-turut tidak dapat = (5/6)<sup>6</sup> = 33,5%. Jadi paling sedikit sekali dapat = 100% − 33,5% = <b>66,5%</b>, bukan 100%. Karena (5/6)<sup>n</sup> makin kecil tetapi tidak pernah nol, hasilnya tidak pernah tepat 100%: itulah garis asimtotnya. Kalau ada yang bertanya “bukankah peluangnya naik?”: ya, yang naik adalah peluang dari kumpulan lemparan; peluang tiap lemparan tetap 1/6.</p></div>
+</article>
+<article class="unit" data-title="Pelajaran asimtot untuk data" data-block="5 · Lempar dadu" data-at="39">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 5 · Apa artinya untuk analis</div>
+    <h2>Makin banyak usaha, makin yakin, tetapi tidak pernah pasti</h2>
+    <div class="two w">
+      <div class="svgwrap"><svg class="ch" viewBox="0 0 640 300" role="img" aria-label="Ilustrasi: ketepatan perkiraan naik cepat lalu mendatar di bawah 100 persen"><line x1="70" x2="620" y1="260.0" y2="260.0" class="g"/><text x="62" y="264.0" class="ax" text-anchor="end">0%</text><line x1="70" x2="620" y1="140.0" y2="140.0" class="g"/><text x="62" y="144.0" class="ax" text-anchor="end">50%</text><line x1="70" x2="620" y1="20.0" y2="20.0" class="g"/><text x="62" y="24.0" class="ax" text-anchor="end">100%</text><line x1="70" x2="620" y1="56.0" y2="56.0" class="asym"/><text x="616" y="49.0" class="lab gold" text-anchor="end">batas atas: sisanya memang acak</text><text x="616" y="14.0" class="lab bad" text-anchor="end">100% tepat · tidak tercapai</text><path d="M70.0,260.0 L75.5,249.0 L81.0,238.5 L86.5,228.7 L92.0,219.4 L97.5,210.5 L103.0,202.2 L108.5,194.3 L114.0,186.8 L119.5,179.7 L125.0,173.0 L130.5,166.7 L136.0,160.7 L141.5,155.1 L147.0,149.7 L152.5,144.7 L158.0,139.9 L163.5,135.3 L169.0,131.0 L174.5,127.0 L180.0,123.2 L185.5,119.5 L191.0,116.1 L196.5,112.8 L202.0,109.8 L207.5,106.9 L213.0,104.1 L218.5,101.5 L224.0,99.1 L229.5,96.7 L235.0,94.5 L240.5,92.4 L246.0,90.5 L251.5,88.6 L257.0,86.9 L262.5,85.2 L268.0,83.6 L273.5,82.1 L279.0,80.7 L284.5,79.4 L290.0,78.1 L295.5,76.9 L301.0,75.8 L306.5,74.7 L312.0,73.7 L317.5,72.7 L323.0,71.8 L328.5,71.0 L334.0,70.2 L339.5,69.4 L345.0,68.7 L350.5,68.0 L356.0,67.4 L361.5,66.7 L367.0,66.2 L372.5,65.6 L378.0,65.1 L383.5,64.6 L389.0,64.1 L394.5,63.7 L400.0,63.3 L405.5,62.9 L411.0,62.5 L416.5,62.2 L422.0,61.8 L427.5,61.5 L433.0,61.2 L438.5,60.9 L444.0,60.7 L449.5,60.4 L455.0,60.2 L460.5,59.9 L466.0,59.7 L471.5,59.5 L477.0,59.3 L482.5,59.2 L488.0,59.0 L493.5,58.8 L499.0,58.7 L504.5,58.5 L510.0,58.4 L515.5,58.3 L521.0,58.1 L526.5,58.0 L532.0,57.9 L537.5,57.8 L543.0,57.7 L548.5,57.6 L554.0,57.5 L559.5,57.5 L565.0,57.4 L570.5,57.3 L576.0,57.2 L581.5,57.2 L587.0,57.1 L592.5,57.0 L598.0,57.0 L603.5,56.9 L609.0,56.9 L614.5,56.8 L620.0,56.8" class="run"/><text x="136.0" y="200.0" class="lab">awal: tiap data baru sangat membantu</text><text x="372.5" y="87.2" class="lab">lalu: tambahannya makin kecil</text><text x="345.0" y="288" class="ax" text-anchor="middle">jumlah data →</text><text x="16" y="140.0" class="ax" text-anchor="middle" transform="rotate(-90 16 140.0)">ketepatan perkiraan</text></svg></div>
+      <div class="rules">
+        <p><b>Peluang tidak dijumlahkan.</b> 6 × 1/6 = 6/6 adalah tebakan yang keliru; hasil sebenarnya 66,5%.</p>
+        <p data-step="1"><b>Makin dekat 100%, makin mahal.</b> 6 lemparan memberi 66,5%; untuk 99% butuh 26 lemparan. Beberapa persen terakhir paling mahal.</p>
+        <p data-step="2"><b>Data bisnis juga begitu.</b> Tambahan data menaikkan ketepatan perkiraan, tetapi batasnya di bawah 100% karena sebagian kejadian memang acak. Tahu kapan berhenti, dan sebutkan rentangnya.</p>
+      </div>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">20</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 39</span></div><p class="say">“Kalau ada vendor yang menjanjikan AI dengan ketepatan 100%, curigai. Garis asimtot selalu ada.”</p><p class="tip">Grafik kiri adalah ilustrasi bentuk umumnya, bukan hasil hitungan. Bedanya dengan dadu: pada dadu garisnya mendekati 100%; pada perkiraan bisnis garisnya mendatar lebih rendah, karena ada bagian yang memang tidak bisa ditebak.</p></div>
+</article>
+<article class="unit" data-title="Skenario demo" data-block="6 · Demo laporan dengan AI" data-at="42">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 6 · Skenario</div>
+    <h2>Kepala Hub Jakarta minta laporan singkat untuk menyiapkan kurir Januari–Maret</h2>
+    <div class="q big"><span class="who">Permintaan</span><p>“Saya perlu tahu berapa kiriman per bulan tahun ini, dan kira-kira berapa tiga bulan ke depan. Bisa dipilah per layanan dan jenis barang.”</p></div>
+    <div class="spec">
+      <div><b>1</b><span>pertanyaan: berapa kiriman Jan–Mar 2026?</span></div>
+      <div><b>2</b><span>grafik: per bulan + perkiraan, dan per jenis barang</span></div>
+      <div><b>4</b><span>filter: layanan, jenis barang, kategori berat, ukuran</span></div>
+      <div><b>1</b><span>halaman, dibaca dalam satu menit</span></div>
+    </div>
+    <p class="aside">Data: dataset Nusantara Kargo 2025 (fiktif), hanya Hub Jakarta dengan layanan Darat Jawa, Darat Sumatra, dan Udara Kilat · 4.444 kiriman · file “Demo Report AI - Kiriman Hub Jakarta.xlsx”.</p>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">21</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 42</span></div><p class="say">“Ingat SI ADI DEMEN BABI: siapa user-nya? Kepala Hub. Keputusan apa? Jumlah kurir. Karena itu yang dibutuhkan perkiraan, bukan dashboard lengkap.”</p><p class="tip">Buka file Excel demo di laptop. Lembar Report sudah jadi; lembar Prompt AI berisi urutan perintah.</p></div>
+</article>
+<article class="unit" data-title="Lima prompt" data-block="6 · Demo laporan dengan AI" data-at="44">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 6 · Urutan perintah ke AI chat</div>
+    <h2>Lima prompt, dari rencana sampai draf insight</h2>
+    <div class="checklist p5"><div><i>1</i><span><b>Minta rencana, bukan jawaban</b><small>Tempel kamus data dan 10 baris contoh. “Susun dulu langkahnya di Excel. Jangan menebak angka.”</small></span></div><div data-step="1"><i>2</i><span><b>Minta rumus yang bisa diperiksa</b><small>“Tulis rumus COUNTIFS dengan tiga filter dan pilihan Semua. Jelaskan setiap bagiannya.”</small></span></div><div data-step="2"><i>3</i><span><b>Minta perkiraan beserta batasnya</b><small>“Buat perkiraan Jan–Mar dengan FORECAST dan rentang kasarnya. Apa kelemahan cara ini?”</small></span></div><div data-step="3"><i>4</i><span><b>Minta grafik dan filter</b><small>“Grafik apa untuk tren plus perkiraan, dan untuk perbandingan jenis barang? Bagaimana memasang dropdown filter?”</small></span></div><div data-step="4"><i>5</i><span><b>Minta draf insight, lalu periksa</b><small>“Tulis action title, satu temuan, satu rekomendasi. Tandai mana FAKTA dan mana DUGAAN.”</small></span></div></div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">22</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 44</span></div><p class="say">“Perhatikan prompt pertama: kita tidak mengunggah seluruh data pelanggan, cukup kamus data dan contoh. Dan kita minta rumus, bukan angka.”</p><p class="tip">Kalau ada internet dan proyektor, ketik prompt 2 secara langsung di AI chat lalu tempel rumusnya ke Excel. Kalau tidak, pakai rumus yang sudah ada di lembar Report.</p></div>
+</article>
+<article class="unit" data-title="Hasil laporan" data-block="6 · Demo laporan dengan AI" data-at="47">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 6 · Hasil: satu halaman</div>
+    <h2>Kiriman stabil sekitar 370 per bulan; siapkan kurir untuk 320–425 kiriman per bulan</h2>
+    <div class="repgrid"><div class="svgwrap rep"><svg class="ch rep" viewBox="0 0 900 380" role="img" aria-label="Contoh laporan: kiriman per bulan dengan perkiraan tiga bulan, dan kiriman per jenis barang"><rect x="0" y="0" width="900" height="380" rx="8" class="paper"/><text x="20" y="30" class="rt">Kiriman Hub Jakarta 2025 dan perkiraan Jan–Mar 2026</text><rect x="20" y="44" width="138" height="26" rx="13" class="chipr"/><text x="33" y="61" class="cl"><tspan class="ck">Layanan:</tspan> Semua ▾</text><rect x="167.60000000000002" y="44" width="175" height="26" rx="13" class="chipr"/><text x="180.60000000000002" y="61" class="cl"><tspan class="ck">Jenis barang:</tspan> Semua ▾</text><rect x="352.20000000000005" y="44" width="189" height="26" rx="13" class="chipr"/><text x="365.20000000000005" y="61" class="cl"><tspan class="ck">Kategori berat:</tspan> Semua ▾</text><rect x="551.6" y="44" width="197" height="26" rx="13" class="chipr"/><text x="564.6" y="61" class="cl"><tspan class="ck">Ukuran:</tspan> Jumlah kiriman ▾</text><line x1="60" x2="560" y1="330.0" y2="330.0" class="g"/><text x="52" y="334.0" class="ax" text-anchor="end">250</text><line x1="60" x2="560" y1="272.0" y2="272.0" class="g"/><text x="52" y="276.0" class="ax" text-anchor="end">300</text><line x1="60" x2="560" y1="214.0" y2="214.0" class="g"/><text x="52" y="218.0" class="ax" text-anchor="end">350</text><line x1="60" x2="560" y1="156.0" y2="156.0" class="g"/><text x="52" y="160.0" class="ax" text-anchor="end">400</text><line x1="60" x2="560" y1="98.0" y2="98.0" class="g"/><text x="52" y="102.0" class="ax" text-anchor="end">450</text><text x="60.0" y="348" class="ax" text-anchor="middle">Jan</text><text x="131.4" y="348" class="ax" text-anchor="middle">Mar</text><text x="202.9" y="348" class="ax" text-anchor="middle">Mei</text><text x="274.3" y="348" class="ax" text-anchor="middle">Jul</text><text x="345.7" y="348" class="ax" text-anchor="middle">Sep</text><text x="417.1" y="348" class="ax" text-anchor="middle">Nov</text><text x="488.6" y="348" class="ax" text-anchor="middle">Jan</text><text x="524.3" y="348" class="ax" text-anchor="middle">Feb</text><text x="560.0" y="348" class="ax" text-anchor="middle">Mar</text><text x="256.4" y="366" class="ax" text-anchor="middle">2025</text><text x="524.3" y="366" class="ax" text-anchor="middle">2026</text><path d="M452.9,222.1 L488.6,128.9 L524.3,128.7 L560.0,128.6 L560.0,249.4 L524.3,249.5 L488.6,249.7 L452.9,222.1 Z" class="band"/><path d="M60.0,178.0 L95.7,223.3 L131.4,132.8 L167.1,281.3 L202.9,163.0 L238.6,193.1 L274.3,127.0 L310.0,240.7 L345.7,172.2 L381.4,189.6 L417.1,161.8 L452.9,222.1" class="run"/><path d="M452.9,222.1 L488.6,189.3 L524.3,189.1 L560.0,189.0" class="fc"/><text x="560.0" y="120.6" class="lab" text-anchor="end">rentang ±52</text><text x="60" y="88" class="st2">Kiriman per bulan</text><text x="600" y="88" class="st2">Per jenis barang, 2025</text><text x="692" y="119" class="ax" text-anchor="end">Otomotif</text><rect x="700" y="106" width="135.6" height="18" class="bar hi"/><text x="840.6" y="119" class="ax">1.162</text><text x="692" y="156" class="ax" text-anchor="end">Paket E-commerce</text><rect x="700" y="143" width="131.5" height="18" class="bar hi"/><text x="836.5" y="156" class="ax">1.127</text><text x="692" y="193" class="ax" text-anchor="end">FMCG</text><rect x="700" y="180" width="122.6" height="18" class="bar hi"/><text x="827.6" y="193" class="ax">1.051</text><text x="692" y="230" class="ax" text-anchor="end">Elektronik</text><rect x="700" y="217" width="76.2" height="18" class="bar"/><text x="781.2" y="230" class="ax">653</text><text x="692" y="267" class="ax" text-anchor="end">Farmasi</text><rect x="700" y="254" width="47.2" height="18" class="bar"/><text x="752.2" y="267" class="ax">405</text><text x="692" y="304" class="ax" text-anchor="end">Material Proyek</text><rect x="700" y="291" width="5.4" height="18" class="bar"/><text x="710.4" y="304" class="ax">46</text></svg></div>
+    <div class="tags">
+      <span data-step="1"><em class="f">FAKTA</em>Total 2025: 4.444 kiriman, rata-rata 370 per bulan.</span>
+      <span data-step="1"><em class="f">FAKTA</em>Otomotif, Paket E-commerce, dan FMCG = 75% kiriman.</span>
+      <span data-step="2"><em class="d">DUGAAN</em>Perkiraan datar karena tren 2025 hampir rata; pola musiman belum ditangkap.</span>
+    </div></div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">23</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 47</span></div><p class="say">“Judul slide ini adalah action title hasil draf AI yang sudah kita periksa. Coba ganti filter Layanan ke Udara Kilat di Excel: semua angka dan grafik ikut berubah.”</p><p class="tip">Angka dari file Excel: perkiraan Jan–Mar 371, 371, 372; rentang kasar ±52 (1,28 × STEYX, kira-kira 80%).</p></div>
+</article>
+<article class="unit" data-title="Cek sebelum dikirim" data-block="6 · Demo laporan dengan AI" data-at="50">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Bagian 6 · Bagian yang tidak boleh diserahkan ke AI</div>
+    <h2>Enam pemeriksaan sebelum laporan dikirim</h2>
+    <div class="check6">
+      <div><i>✓</i><span><b>Total cocok</b><small>Jumlah di laporan = jumlah baris data (4.444).</small></span></div>
+      <div><i>✓</i><span><b>Filter diuji</b><small>Pilih “Semua” lagi; angkanya kembali seperti semula.</small></span></div>
+      <div><i>✓</i><span><b>Rentang disebut</b><small>Perkiraan ditulis dengan rentang dan metodenya.</small></span></div>
+      <div><i>✓</i><span><b>Data aman</b><small>Data pelanggan tidak diunggah ke AI publik.</small></span></div>
+      <div><i>✓</i><span><b>AI dinyatakan</b><small>Tulis bagian mana yang dibantu AI di akhir laporan.</small></span></div>
+      <div><i>✓</i><span><b>Manusia memutuskan</b><small>Laporan ditandatangani orang, bukan AI.</small></span></div>
+    </div>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">24</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 50</span></div><p class="say">“Lembar Cek di file Excel sudah mengerjakan dua pemeriksaan pertama secara otomatis. Empat sisanya harus Anda lakukan sendiri.”</p></div>
+</article>
+<article class="unit" data-title="Penutup" data-block="Penutup" data-at="54">
+  <div class="frame"><section class="slide">
+    <div class="eyebrow">Dibawa pulang</div>
+    <h2>Tiga hal yang perlu diingat</h2>
+    <div class="rgrid">
+      <div class="rc"><b>1 · Tentukan posisinya</b><p>Makin mahal akibat salahnya, makin dekat AI ke posisi asisten.</p></div>
+      <div class="rc"><b>2 · Mulai dari pertanyaan</b><p>Berapa → regresi. Yang mana → klasifikasi. Jika–maka → pohon keputusan.</p></div>
+      <div class="rc"><b>3 · Ingat garis asimtot</b><p>Makin banyak data, makin yakin, tetapi tidak pernah 100%. Sebutkan rentangnya.</p></div>
+    </div>
+    <p class="say-line">Sisa waktu untuk tanya jawab.</p>
+    <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
+    <span class="num">25</span>
+  </section></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 54</span></div><p class="say">“Ketiga hal ini akan berguna di UAS: kasusnya tertulis, dan Anda diminta menjelaskan alasan, bukan menghafal istilah.”</p></div>
+</article>
+
+
+</main>
+
+<div id="ctl" class="js-only">
+  <button class="tb" type="button" data-act="prev" aria-label="Sebelumnya">◀</button>
+  <span class="pos" id="c-pos">1 / 1</span>
+  <span class="stepinfo"><span class="dots" id="c-dots"></span><span id="c-step"></span></span>
+  <button class="tb primary" type="button" data-act="next">Lanjut ▶</button>
+  <span class="nextup" id="c-next"></span>
+</div>
+
+<aside id="outline" hidden aria-label="Daftar slide">
+  <h3>Daftar slide <button class="tb" type="button" id="b-outline-x" aria-label="Tutup daftar">×</button></h3>
+  <div id="outline-list"></div>
+</aside>
+<div id="help" hidden role="dialog" aria-label="Pintasan keyboard">
+  <h3>Pintasan keyboard</h3>
+  <table>
+    <tr><td>→ · Spasi · klik slide</td><td>Lanjut (munculkan langkah berikutnya, lalu pindah slide)</td></tr>
+    <tr><td>← · Backspace</td><td>Mundur satu langkah</td></tr>
+    <tr><td>N</td><td>Tampilkan / sembunyikan catatan</td></tr>
+    <tr><td>F</td><td>Layar penuh (tampilan untuk mahasiswa); Esc untuk keluar</td></tr>
+    <tr><td>T · R</td><td>Mulai/jeda timer slide ini · ulang timer</td></tr>
+    <tr><td>O</td><td>Daftar slide</td></tr>
+    <tr><td>Home · End</td><td>Slide pertama · terakhir</td></tr>
+  </table>
+  <p style="margin-top:10px;font-size:13px;color:var(--muted)">Clicker presentasi (tombol Page Down / Page Up) juga bisa dipakai.</p>
+  <p style="margin-top:10px"><button class="tb" type="button" id="b-help-x">Tutup</button></p>
+</div>
+<div id="timer" role="timer" hidden title="Klik untuk jeda / lanjut"><div class="clk">0:00</div><div class="lbl"></div><button class="x" type="button" aria-label="Tutup timer">×</button></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+  'use strict';
+  var D=document, root=D.documentElement, body=D.body;
+  root.classList.add('js');
+  if(window.__ARTIFACT__) root.classList.add('artifact');
+  var AUD=(location.hash==='#proyektor');
+  if(AUD) body.classList.add('aud');
+  var $=function(s,c){return (c||D).querySelector(s);}, $$=function(s,c){return [].slice.call((c||D).querySelectorAll(s));};
+  var units=$$('#deck .unit'), N=units.length, cur=0, step=0, TOTAL=60;
+  var KEY='ab-kuliah-ai-forecast-2026:';
+  function sget(k){try{return window.localStorage.getItem(KEY+k);}catch(e){return null;}}
+  function sset(k,v){try{window.localStorage.setItem(KEY+k,v);}catch(e){}}
+  function sdel(k){try{window.localStorage.removeItem(KEY+k);}catch(e){}}
+  var toastEl=$('#toast'),toastT;
+  function toast(m){toastEl.textContent=m;toastEl.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){toastEl.hidden=true;},3200);}
+
+  /* ---------- blok waktu ---------- */
+  var blocks=[];
+  units.forEach(function(u,i){
+    var b=u.getAttribute('data-block');
+    if(!blocks.length||blocks[blocks.length-1].name!==b) blocks.push({name:b,first:i,last:i,from:+u.getAttribute('data-at')});
+    else blocks[blocks.length-1].last=i;
+  });
+  blocks.forEach(function(b,i){b.to=(i<blocks.length-1)?blocks[i+1].from:TOTAL;});
+  var strip=$('#strip');
+  blocks.forEach(function(b){
+    var el=D.createElement('button');el.type='button';el.style.flexGrow=String(b.to-b.from);
+    el.innerHTML='<b></b><span></span><i class="fill"></i>';
+    el.querySelector('b').textContent=b.name;
+    el.querySelector('span').textContent=b.from+'–'+b.to+'′';
+    el.title=b.name+' · menit '+b.from+'–'+b.to;
+    el.addEventListener('click',function(){go(b.first,0);});
+    b.el=el;strip.appendChild(el);
+  });
+
+  /* ---------- daftar slide ---------- */
+  var olist=$('#outline-list'), oitems=[];
+  blocks.forEach(function(b){
+    var h=D.createElement('div');h.className='blk';h.textContent=b.name+' · '+b.from+'–'+b.to+'′';olist.appendChild(h);
+    for(var i=b.first;i<=b.last;i++){(function(i){
+      var it=D.createElement('button');it.type='button';it.className='it';
+      it.innerHTML='<span></span><em></em>';
+      it.querySelector('span').textContent=(i+1)+' · '+units[i].getAttribute('data-at')+'′';
+      it.querySelector('em').textContent=units[i].getAttribute('data-title');
+      it.querySelector('em').style.fontStyle='normal';
+      it.addEventListener('click',function(){go(i,0);toggleOutline(false);});
+      olist.appendChild(it);oitems[i]=it;
+    })(i);}
+  });
+  function toggleOutline(v){var o=$('#outline');o.hidden=(v===undefined)?!o.hidden:!v;}
+  $('#b-outline').addEventListener('click',function(){toggleOutline();});
+  $('#b-outline-x').addEventListener('click',function(){toggleOutline(false);});
+  function toggleHelp(v){var h=$('#help');h.hidden=(v===undefined)?!h.hidden:!v;}
+  $('#b-help').addEventListener('click',function(){toggleHelp();});
+  $('#b-help-x').addEventListener('click',function(){toggleHelp(false);});
+
+  /* ---------- langkah ---------- */
+  function maxStep(u){var m=0;$$('[data-step]',u).forEach(function(el){m=Math.max(m,+el.getAttribute('data-step')||0);});return m;}
+  var ctl=$('#ctl');
+  function render(){
+    units.forEach(function(u,k){u.classList.toggle('cur',k===cur);});
+    var u=units[cur], mx=maxStep(u);
+    $$('[data-step]',u).forEach(function(el){el.classList.toggle('hid',+el.getAttribute('data-step')>step);});
+    if(!AUD){
+      var notes=$('.notes',u); u.insertBefore(ctl,notes);
+      $('#c-pos').textContent=(cur+1)+' / '+N;
+      var dots=$('#c-dots'); dots.innerHTML='';
+      for(var i=1;i<=mx;i++){var d=D.createElement('i');if(i<=step)d.className='on';dots.appendChild(d);}
+      $('#c-step').textContent=mx?('Langkah '+step+' dari '+mx+(step<mx?' · klik Lanjut untuk membuka berikutnya':' · semua terbuka')):'Tidak ada langkah tersembunyi';
+      var nx=$('#c-next'); nx.innerHTML='';
+      if(cur<N-1){nx.appendChild(D.createTextNode('Slide berikutnya: '));var b=D.createElement('b');b.textContent=units[cur+1].getAttribute('data-title');nx.appendChild(b);}
+      else nx.textContent='Slide terakhir';
+      blocks.forEach(function(bk){var on=cur>=bk.first&&cur<=bk.last;bk.el.classList.toggle('cur',on);
+        bk.el.querySelector('.fill').style.width=on?(((cur-bk.first+1)/(bk.last-bk.first+1))*100+'%'):'0';});
+      oitems.forEach(function(it,k){it.classList.toggle('cur',k===cur);});
+      sset('pos',cur+':'+step);
+      try{history.replaceState(null,'','#s'+(cur+1));}catch(e){}
+      updateClock(); send();
+    }
+    size();
+  }
+  function go(i,s){cur=Math.max(0,Math.min(N-1,i));step=(s==='max')?maxStep(units[cur]):(s||0);render();}
+  function next(){var mx=maxStep(units[cur]);if(step<mx){step++;render();}else if(cur<N-1){go(cur+1,0);}}
+  function prev(){if(step>0){step--;render();}else if(cur>0){go(cur-1,'max');}}
+  $('#b-next').addEventListener('click',next);$('#b-prev').addEventListener('click',prev);
+  $$('[data-act]',ctl).forEach(function(b){b.addEventListener('click',function(){b.getAttribute('data-act')==='next'?next():prev();});});
+
+  /* ---------- ukuran slide ---------- */
+  function size(){
+    var u=units[cur], f=$('.frame',u), s=$('.slide',u), W;
+    if(body.classList.contains('proj')||AUD){W=Math.min(window.innerWidth,window.innerHeight*16/9);}
+    else{
+      var avail=$('#deck').clientWidth-32, top=$('.bar').offsetHeight+(strip.offsetHeight||0);
+      var maxH=window.innerHeight-top-150;
+      W=Math.max(280,Math.min(avail,maxH*16/9));
+    }
+    f.style.width=W+'px'; s.style.fontSize=(W/50)+'px';
+  }
+  window.addEventListener('resize',size);
+
+  /* ---------- catatan ---------- */
+  var hn=$('#hn');
+  if(sget('hideNotes')==='1') hn.checked=true;
+  hn.addEventListener('change',function(){sset('hideNotes',hn.checked?'1':'0');size();});
+
+  /* ---------- layar penuh (tampilan mahasiswa) ---------- */
+  function enterProj(){body.classList.add('proj');try{var r=root.requestFullscreen&&root.requestFullscreen();if(r&&r.catch)r.catch(function(){});}catch(e){}size();}
+  function exitProj(){body.classList.remove('proj');try{if(D.fullscreenElement)D.exitFullscreen();}catch(e){}size();}
+  $('#b-proj').addEventListener('click',enterProj);
+  D.addEventListener('fullscreenchange',function(){if(!D.fullscreenElement&&body.classList.contains('proj')){body.classList.remove('proj');size();}});
+
+  /* ---------- jendela proyektor (file lokal) ---------- */
+  var aud=null;
+  function send(){if(aud&&!aud.closed){try{aud.postMessage({t:'state',i:cur,s:step},'*');}catch(e){}}}
+  $('#b-aud').addEventListener('click',function(){
+    try{aud=window.open(location.href.split('#')[0]+'#proyektor','ab_proyektor','width=1280,height=720');}catch(e){aud=null;}
+    if(!aud){toast('Browser memblokir jendela baru. Izinkan pop-up, atau pakai tombol Layar penuh.');return;}
+    toast('Seret jendela proyektor ke layar proyektor, klik di dalamnya, lalu tekan F.');
+    setTimeout(function(){send();sendTimer();},800);
+  });
+  window.addEventListener('message',function(e){
+    var d=e.data||{};
+    if(AUD){
+      if(d.t==='state'){cur=d.i;step=d.s;render();}
+      if(d.t==='timer')paintRemote(d);
+    }else{
+      if(d.t==='key')handleKey({key:d.k,preventDefault:function(){}});
+      if(d.t==='hello'){if(!aud)aud=e.source;send();sendTimer();}
+    }
+  });
+
+  /* ---------- timer kegiatan ---------- */
+  var tEl=$('#timer'),tClk=$('.clk',tEl),tLbl=$('.lbl',tEl);
+  var T={total:0,left:0,label:'',on:false,done:false,iv:null,end:0};
+  function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+  function paint(){tClk.textContent=T.done?'Waktu':fmt(T.left);tLbl.textContent=T.done?(T.label+' selesai'):T.label;
+    tEl.classList.toggle('paused',!T.on&&!T.done);tEl.classList.toggle('done',T.done);sendTimer();}
+  function sendTimer(){if(aud&&!aud.closed){try{aud.postMessage({t:'timer',vis:!tEl.hidden,clk:tClk.textContent,lbl:tLbl.textContent,paused:!T.on&&!T.done,done:T.done},'*');}catch(e){}}}
+  function paintRemote(d){tEl.hidden=!d.vis;tClk.textContent=d.clk;tLbl.textContent=d.lbl;tEl.classList.toggle('paused',d.paused);tEl.classList.toggle('done',d.done);}
+  function beep(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var c=new C();
+    [0,.35,.7].forEach(function(t){var o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.2);});}catch(e){}}
+  function tick(){T.left=(T.end-Date.now())/1000;if(T.left<=0){T.left=0;T.on=false;T.done=true;clearInterval(T.iv);beep();}paint();}
+  function start(sec,label){clearInterval(T.iv);T.total=sec;T.left=sec;T.label=label||'';T.on=true;T.done=false;T.end=Date.now()+sec*1000;tEl.hidden=false;T.iv=setInterval(tick,250);paint();}
+  function toggleT(){if(T.done||!T.total)return;if(T.on){T.on=false;clearInterval(T.iv);T.left=(T.end-Date.now())/1000;}else{T.on=true;T.end=Date.now()+T.left*1000;T.iv=setInterval(tick,250);}paint();}
+  $$('.tchip').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();if(AUD)return;start(+b.getAttribute('data-sec'),b.getAttribute('data-label'));});});
+  tEl.addEventListener('click',function(e){if(e.target.classList.contains('x')||AUD)return;toggleT();});
+  $('.x',tEl).addEventListener('click',function(e){e.stopPropagation();clearInterval(T.iv);T.on=false;T.total=0;tEl.hidden=true;sendTimer();});
+  function slideTimer(){
+    if(T.total&&!T.done&&!tEl.hidden){toggleT();return;}
+    var c=$('.tchip',units[cur]);if(c)c.click();else toast('Slide ini tidak punya timer.');}
+
+  /* ---------- jam kelas ---------- */
+  var cStart=+(sget('classStart')||0), cIv=null;
+  function updateClock(){
+    var el=$('#c-el'),bd=$('#c-badge'),bs=$('#b-class'),bx=$('#b-class-x');
+    if(!cStart){el.hidden=true;bd.hidden=true;bx.hidden=true;bs.hidden=false;return;}
+    bs.hidden=true;el.hidden=false;bd.hidden=false;bx.hidden=false;
+    var m=(Date.now()-cStart)/60000; el.textContent='Menit '+Math.floor(m)+':'+('0'+Math.floor((m%1)*60)).slice(-2);
+    var u=units[cur], plan=+u.getAttribute('data-at'), nxt=(cur<N-1)?+units[cur+1].getAttribute('data-at'):TOTAL;
+    var diff=0; if(m<plan)diff=m-plan; else if(m>nxt)diff=m-nxt;
+    if(Math.abs(diff)<1){bd.textContent='sesuai rencana';bd.classList.remove('late');}
+    else if(diff>0){bd.textContent='terlambat '+Math.round(diff)+' mnt';bd.classList.add('late');}
+    else{bd.textContent='lebih cepat '+Math.round(-diff)+' mnt';bd.classList.remove('late');}
+  }
+  function runClock(){clearInterval(cIv);if(cStart)cIv=setInterval(updateClock,1000);updateClock();}
+  $('#b-class').addEventListener('click',function(){cStart=Date.now();sset('classStart',String(cStart));runClock();toast('Jam kelas berjalan. Lencana membandingkan menit sekarang dengan rencana slide ini.');});
+  $('#b-class-x').addEventListener('click',function(){cStart=0;sdel('classStart');runClock();});
+  if(cStart&&Date.now()-cStart>4*3600000){cStart=0;sdel('classStart');}
+
+  /* ---------- klik slide & keyboard ---------- */
+  units.forEach(function(u){$('.slide',u).addEventListener('click',function(e){
+    if(e.target.closest('.tchip,.wdg'))return;
+    if(AUD){try{window.opener.postMessage({t:'key',k:'ArrowRight'},'*');}catch(x){}return;}
+    next();});});
+  function handleKey(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'||k==='ArrowDown'){e.preventDefault();next();}
+    else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'||k==='Backspace'){e.preventDefault();prev();}
+    else if(k==='Home'){go(0,0);}else if(k==='End'){go(N-1,0);}
+    else if(k==='n'||k==='N'){hn.checked=!hn.checked;hn.dispatchEvent(new Event('change'));}
+    else if(k==='f'||k==='F'){body.classList.contains('proj')?exitProj():enterProj();}
+    else if(k==='Escape'){if(body.classList.contains('proj'))exitProj();toggleOutline(false);toggleHelp(false);}
+    else if(k==='t'||k==='T'){slideTimer();}
+    else if(k==='r'||k==='R'){if(T.total)start(T.total,T.label);}
+    else if(k==='o'||k==='O'){toggleOutline();}
+    else if(k==='?'){toggleHelp();}
+  }
+  D.addEventListener('keydown',function(e){
+    if(e.target&&(e.target.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.id!=='hn'))return;
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(AUD){
+      if(e.key==='f'||e.key==='F'){try{if(!D.fullscreenElement)root.requestFullscreen();else D.exitFullscreen();}catch(x){}return;}
+      try{window.opener.postMessage({t:'key',k:e.key},'*');}catch(x){}e.preventDefault();return;
+    }
+    handleKey(e);
+  });
+
+  /* ---------- mulai ---------- */
+  var h=/^#s(\d+)$/.exec(location.hash||''), pos=(sget('pos')||'').split(':');
+  if(h&&+h[1]>=1&&+h[1]<=N)go(+h[1]-1,0);
+  else if(!AUD&&pos.length===2&&+pos[0]<N)go(+pos[0],Math.min(+pos[1]||0,maxStep(units[+pos[0]])));
+  else go(0,0);
+  runClock();
+  if(AUD){try{window.opener&&window.opener.postMessage({t:'hello'},'*');}catch(e){}}
+})();
+</script>
+<script>
+</script>
+<script>
+(function(){
+  var DATA={"peta": {"ai": {"t": "Kecerdasan buatan (AI)", "a": "Payung besar: mesin yang meniru kemampuan berpikir, lewat aturan yang ditulis manusia atau lewat belajar dari data.", "c": ["Filter spam berbasis daftar kata terlarang", "Lawan di gim yang bergerak mengikuti aturan", "Semua lapisan di dalamnya juga termasuk AI"]}, "ml": {"t": "Machine learning", "a": "Belajar pola dari data contoh. Makin banyak contoh yang baik, makin tepat tebakannya.", "c": ["Skor kredit paylater dan pinjaman", "Perkiraan waktu tiba di aplikasi ojek online", "Deteksi transaksi kartu yang mencurigakan"]}, "dl": {"t": "Deep learning", "a": "Machine learning dengan jaringan saraf berlapis-lapis. Butuh data sangat banyak; unggul untuk gambar, suara, dan teks.", "c": ["Buka kunci wajah di HP", "Terjemahan lewat kamera HP", "Membaca pelat nomor kendaraan"]}, "gen": {"t": "AI generatif · LLM", "a": "Deep learning yang membuat isi baru: teks, gambar, atau kode, dari perintah berupa kalimat biasa.", "c": ["ChatGPT, Claude, Gemini", "Draf email dan ringkasan rapat", "Gambar dibuat dari kalimat"]}}, "llm": {"base": "Penjualan Juli turun 12%", "steps": [[["karena", 58], ["dibanding", 21], ["sehingga", 9], ["akibat", 7]], [["musim", 31], ["persaingan", 24], ["kenaikan", 19], ["daya", 11]], [["hujan", 64], ["liburan", 22], ["kemarau", 8], ["panen", 3]], [["yang", 41], ["sehingga", 23], ["di", 14], ["dan", 12]], [["membuat", 47], ["menurunkan", 25], ["menghambat", 15], ["mengurangi", 8]], [["pembeli", 39], ["toko", 28], ["konsumen", 21], ["orang", 7]]], "tail": "enggan keluar rumah."}, "suara": {"tenang": {"w": [["Oke,"], ["mulai"], ["minggu"], ["depan"], ["stok"], ["minuman"], ["dingin"], ["ditambah"], ["dua"], ["puluh"], ["persen."], ["Rudi,"], ["tolong"], ["cek"], ["kapasitas"], ["gudang"], ["Bekasi"], ["hari"], ["Kamis."]], "kep": "Stok minuman dingin <b>+20%</b> mulai minggu depan", "tug": "Rudi · cek kapasitas gudang Bekasi · <b>Kamis</b>", "st": "Siap dikirim ke grup tim.", "ok": true}, "bising": {"w": [["Oke,"], ["mulai"], ["minggu"], ["depan"], ["stok"], ["minuman"], ["dingin"], ["ditambah"], ["dua", 54], ["belas", 54], ["persen."], ["Rudi,"], ["tolong"], ["cek"], ["kapasitas"], ["gudang"], ["Bekasi", 71], ["hari"], ["Kamis."]], "kep": "Stok minuman dingin <b>+12%</b> ⚠", "tug": "Rudi · cek kapasitas gudang Bekasi (?) · <b>Kamis</b>", "st": "2 kata ragu (keyakinan di bawah 80%): putar ulang rekaman sebelum dikirim.", "ok": false}}, "produk": [["mi", "🍜", "Mi instan"], ["telur", "🥚", "Telur"], ["kopi", "☕", "Kopi sachet"], ["gula", "🍚", "Gula pasir"], ["susu", "🥛", "Susu kental"], ["roti", "🍞", "Roti tawar"], ["selai", "🍓", "Selai"], ["sabun", "🧼", "Sabun cuci"]], "co": {"mi": {"telur": 64, "kopi": 22, "gula": 18, "susu": 12, "roti": 10, "selai": 5, "sabun": 15}, "telur": {"mi": 58, "roti": 35, "gula": 20, "susu": 18, "kopi": 15, "selai": 9, "sabun": 12}, "kopi": {"gula": 71, "susu": 48, "mi": 25, "roti": 20, "telur": 14, "selai": 8, "sabun": 10}, "gula": {"kopi": 55, "susu": 30, "telur": 28, "roti": 18, "mi": 16, "selai": 10, "sabun": 14}, "susu": {"kopi": 52, "roti": 38, "gula": 34, "selai": 20, "telur": 16, "mi": 12, "sabun": 9}, "roti": {"selai": 66, "susu": 41, "telur": 33, "kopi": 21, "gula": 15, "mi": 9, "sabun": 8}, "selai": {"roti": 82, "susu": 30, "kopi": 14, "gula": 12, "telur": 10, "mi": 4, "sabun": 6}, "sabun": {"mi": 18, "gula": 16, "telur": 14, "kopi": 12, "roti": 9, "susu": 8, "selai": 5}}, "ocr": {"jelas": [["Kepada", "Bu Sari Lestari", 98], ["Kota", "Pontianak", 97], ["Telepon", "0812-0000-1234", 95], ["Berat", "12 kg", 99]], "buram": [["Kepada", "Bu Sari Lestari", 91], ["Kota", "Pontiarak", 58], ["Telepon", "0812-0000-1284", 62], ["Berat", "12 kg", 93]]}, "plano": {"plan": ["OOOPPP", "KKKGGG", "JJJJGG"], "A": ["OOOPP_", "KKGGGG", "JJJJGG"], "B": ["OO__PP", "KPKGGG", "JJGGGG"]}, "pilih": {"tabel": {"j": "Machine learning", "q": "Berapa? Yang mana? Ya atau tidak?", "c": ["Skor kredit paylater", "Waktu tiba ojek online", "Perkiraan stok"], "d": "Demo: slide 9"}, "gambar": {"j": "Computer vision", "q": "Apa yang terlihat? Siapa ini? Di mana barangnya?", "c": ["Buka kunci wajah", "Cek planogram rak", "Tilang elektronik (ETLE)"], "d": "Demo: slide 10–12"}, "teks": {"j": "LLM · pemrosesan bahasa", "q": "Apa isinya? Tolong tuliskan …", "c": ["ChatGPT, Claude, Gemini", "Ringkas ulasan pelanggan", "Draf email"], "d": "Demo: slide 13"}, "suara": {"j": "Pengenalan suara", "q": "Apa yang diucapkan?", "c": ["Asisten suara di HP", "Transkrip rapat online", "Voice picking di gudang"], "d": "Demo: slide 14"}, "riwayat": {"j": "Sistem rekomendasi", "q": "Apa yang mungkin dipilih berikutnya?", "c": ["Rekomendasi marketplace", "Netflix dan Spotify", "Saran pesanan sales"], "d": "Demo: slide 15"}}};
+  var AUD=(location.hash==='#proyektor');
+  var REG={},proj=null;
+  try{var _o=window.open;window.open=function(){var w=_o.apply(window,arguments);if(w){proj=w;setTimeout(sendAll,1000);setTimeout(sendAll,2500);}return w;};}catch(e){}
+  window.addEventListener('message',function(e){var d=e.data||{};
+    if(AUD){if(d.t==='wdg'&&REG[d.id])REG[d.id].apply(d.st);}
+    else if(d.t==='hello'){proj=e.source;setTimeout(sendAll,400);}});
+  function send(id){if(!proj||proj.closed)return;try{proj.postMessage({t:'wdg',id:id,st:REG[id].st},'*');}catch(e){}}
+  function sendAll(){for(var k in REG)send(k);}
+  function reg(id,st,render){var r=REG[id]={st:st,apply:function(s){r.st=s;render(s);}};render(st);return r;}
+  function set(id,patch){if(AUD)return;var s=Object.assign({},REG[id].st,patch);REG[id].apply(s);send(id);}
+  function $(r,s){return r.querySelector(s);} function $$(r,s){return [].slice.call(r.querySelectorAll(s));}
+  function W(n){return document.querySelector('.unit [data-w="'+n+'"]');}
+  function pct(v){return Math.round(v)+'%';}
+  function timers(){var t=[];return{add:function(f,ms){t.push(setTimeout(f,ms));},clear:function(){t.forEach(clearTimeout);t=[];}};}
+  function onBtn(root,fn){root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!root.contains(b))return;e.stopPropagation();fn(b);b.blur();});}
+  function mark(root,key,val){$$(root,'[data-k="'+key+'"]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===String(val));});}
+
+  /* ---- peta ---- */
+  (function(){var w=W('peta');if(!w)return;
+    reg('peta',{sel:'ai'},function(s){
+      $$(w,'[data-layer]').forEach(function(d){d.classList.toggle('on',d.getAttribute('data-layer')===s.sel);});
+      var p=DATA.peta[s.sel];$(w,'.pt').textContent=p.t;$(w,'.pa').textContent=p.a;
+      $(w,'.pc').innerHTML=p.c.map(function(c){return '<li>'+c+'</li>';}).join('');});
+    w.addEventListener('click',function(e){var d=e.target.closest('[data-layer]');if(!d)return;e.stopPropagation();set('peta',{sel:d.getAttribute('data-layer')});});
+  })();
+
+  /* ---- pilih ---- */
+  (function(){var w=W('pilih');if(!w)return;
+    reg('pilih',{k:'tabel'},function(s){
+      $$(w,'.dchip').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-k')===s.k);});
+      var p=DATA.pilih[s.k];$(w,'.oj').textContent=p.j;$(w,'.oq').textContent='Pertanyaan khas: '+p.q;
+      $(w,'.oc').innerHTML=p.c.map(function(c){return '<span>'+c+'</span>';}).join('');$(w,'.od').textContent=p.d;});
+    onBtn(w,function(b){set('pilih',{k:b.getAttribute('data-k')});});
+  })();
+
+  /* ---- machine learning ---- */
+  (function(){var w=W('ml');if(!w)return;
+    var B={inc:.22,late:-1.0,ten:.18},BASE=-.4;
+    function fmt(k,v){return k==='inc'?'Rp'+v+' jt':(k==='late'?v+' kali':v+' tahun');}
+    reg('ml',{inc:8,late:0,ten:3},function(s){
+      ['inc','late','ten'].forEach(function(k){var i=$(w,'[data-i="'+k+'"]');if(+i.value!==s[k])i.value=s[k];$(w,'[data-o="'+k+'"]').textContent=fmt(k,s[k]);});
+      var c={inc:B.inc*s.inc,late:B.late*s.late,ten:B.ten*s.ten},z=BASE+c.inc+c.late+c.ten,p=100/(1+Math.exp(-z));
+      $(w,'.pv').textContent=pct(p);$(w,'.gk').style.left=p+'%';
+      var d=$(w,'.dec');d.className='dec '+(p>=80?'s3':(p>=60?'s2':'s1'));d.textContent=p>=80?'Disetujui otomatis':(p>=60?'Ditinjau manusia':'Ditolak');
+      var ref={inc:B.inc*8,late:0,ten:B.ten*3},lab={inc:'Penghasilan',late:'Telat bayar',ten:'Lama bekerja'};
+      $(w,'.contrib').innerHTML=['inc','late','ten'].map(function(k){var v=(c[k]-ref[k])*10,wd=Math.min(50,Math.abs(v)*2.2);
+        return '<div class="cb"><span>'+lab[k]+'</span><span class="tr"><i class="br '+(v>=0?'pos':'neg')+'" style="width:'+wd+'%"></i></span><em>'+(v>=0?'+':'−')+Math.abs(v).toFixed(0)+'</em></div>';}).join('');});
+    $$(w,'input[type=range]').forEach(function(i){
+      i.addEventListener('input',function(){var o={};o[i.getAttribute('data-i')]=+i.value;set('ml',o);});
+      i.addEventListener('change',function(){i.blur();});
+      i.addEventListener('click',function(e){e.stopPropagation();});});
+  })();
+
+  /* ---- deep learning: OCR ---- */
+  (function(){var w=W('ocr');if(!w)return;var T=timers();
+    reg('ocr',{img:'jelas',read:0},function(s){T.clear();mark(w,'img',s.img);
+      w.classList.toggle('buram',s.img==='buram');w.classList.remove('reading');
+      var rows=DATA.ocr[s.img],tb=$(w,'.ores tbody'),note=$(w,'.onote');
+      $$(w,'.net span').forEach(function(x){x.classList.remove('on');});
+      tb.innerHTML=rows.map(function(r){return '<tr class="pend"><td>'+r[0]+'</td><td class="v">…</td><td class="c">–</td></tr>';}).join('');
+      note.className='onote';note.textContent=s.read?'':'Klik “Baca dengan AI”.';
+      if(!s.read)return;
+      void w.offsetWidth;w.classList.add('reading');
+      [1,2,3,4].forEach(function(l){T.add(function(){var x=$(w,'.net span[data-l="'+l+'"]');if(x)x.classList.add('on');},l*250);});
+      rows.forEach(function(r,i){T.add(function(){var tr=tb.children[i];tr.className=r[2]<80?'low':'';
+        tr.children[1].textContent=r[1];tr.children[2].textContent=r[2]+'%';},1250+i*220);});
+      T.add(function(){var low=rows.filter(function(r){return r[2]<80;});
+        if(low.length){note.className='onote bad';note.textContent=low.length+' kolom di bawah 80%: kirim ke petugas untuk dicek.';}
+        else{note.textContent='Semua kolom di atas 80%: data langsung masuk sistem.';}},1250+rows.length*220);});
+    onBtn(w,function(b){var k=b.getAttribute('data-k');if(k==='img')set('ocr',{img:b.getAttribute('data-v'),read:0});else set('ocr',{read:REG.ocr.st.read+1});});
+  })();
+
+  /* ---- computer vision: wajah ---- */
+  (function(){var w=W('face');if(!w)return;var T=timers();
+    var R={owner:{s:'98%',ok:true,d2:'31 titik dipetakan',d3:'Kemiripan 98%',d4:'98% ≥ 90% → terbuka',m:'TERBUKA'},
+           other:{s:'14%',ok:false,d2:'31 titik dipetakan',d3:'Kemiripan 14%',d4:'14% < 90% → tetap terkunci',m:'BUKAN PEMILIK'},
+           photo:{s:'–',ok:false,d2:'Datar: tidak ada kedalaman 3D',d3:'Terdeteksi sebagai foto',d4:'Ditolak walau wajahnya mirip',m:'FOTO DITOLAK'}};
+    var D0={d1:'Ada wajah di depan kamera?',d2:'Jarak mata, hidung, rahang',d3:'dengan wajah yang tersimpan',d4:'di atas ambang 90% → buka'};
+    var geo=$(w,'.fgeo');
+    reg('face',{mode:'',run:0},function(s){T.clear();mark(w,'mode',s.mode);
+      w.className=w.className.replace(/\b(p[1-4]|yes|no)\b/g,'').trim();w.setAttribute('data-mode',s.mode||'');
+      geo.setAttribute('transform',s.mode==='photo'?'rotate(-6 90 170) translate(18 34) scale(.8)':'');
+      $$(w,'.pipe li').forEach(function(li){li.classList.remove('on','res');});
+      Object.keys(D0).forEach(function(k){$(w,'.'+k).textContent=D0[k];});
+      $(w,'.ph-msg').textContent='';
+      if(!s.mode)return;var r=R[s.mode];void w.offsetWidth;
+      function step(i,f,ms){T.add(function(){w.classList.add('p'+i);$$(w,'.pipe li').forEach(function(li){li.classList.toggle('on',+li.getAttribute('data-i')===i);if(+li.getAttribute('data-i')<i)li.classList.add('res');});if(f)f();},ms);}
+      step(1,function(){$(w,'.d1').textContent='Wajah terdeteksi';},250);
+      step(2,function(){$(w,'.d2').textContent=r.d2;},1000);
+      step(3,function(){$(w,'.d3').textContent=r.d3;},1900);
+      step(4,function(){$(w,'.d4').textContent=r.d4;w.classList.add(r.ok?'yes':'no');$(w,'.ph-msg').textContent=r.m;},2700);});
+    onBtn(w,function(b){set('face',{mode:b.getAttribute('data-v'),run:REG.face.st.run+1});});
+  })();
+
+  /* ---- computer vision: planogram ---- */
+  (function(){var w=W('plano');if(!w)return;var T=timers();var P=DATA.plano;
+    var C={O:['#12263F','ORIGINAL'],P:['#A8442F','PEDAS'],K:['#B8901C','KEJU'],J:['#2F6B4A','JUMBO'],G:['#7D838C','GARING']};
+    var NM={O:'Renyah Original',P:'Renyah Pedas',K:'Renyah Keju',J:'Renyah Jumbo'},ROW=['atas','tengah','bawah'];
+    var SX=22,SW=93,RY=[14,102,190];
+    function slot(r,c){return {x:SX+c*SW,y:RY[r]};}
+    function packs(t){var h='';P[t].forEach(function(row,r){row.split('').forEach(function(ch,c){var p=slot(r,c);
+      if(ch==='_'){h+='<rect x="'+(p.x+8)+'" y="'+(p.y+52)+'" width="77" height="28" rx="3" class="emp"/>';return;}
+      var col=C[ch];h+='<g class="pk"><rect class="b" x="'+(p.x+7)+'" y="'+(p.y+8)+'" width="79" height="74" rx="5" fill="'+col[0]+'"/>'+
+        '<rect x="'+(p.x+7)+'" y="'+(p.y+52)+'" width="79" height="8" fill="rgba(255,255,255,.18)"/>'+
+        '<text x="'+(p.x+46.5)+'" y="'+(p.y+30)+'" class="t1">'+(ch==='G'?'MEREK LAIN':'RENYAH')+'</text><text x="'+(p.x+46.5)+'" y="'+(p.y+48)+'" class="t2">'+col[1]+'</text></g>';});});return h;}
+    function analyse(t){var ok=0,ours=0,fac=0,emp=0,cells=[],tk={},order=[];
+      function add(key,o){if(!tk[key]){tk[key]=o;o.n=0;order.push(key);}tk[key].n++;}
+      P[t].forEach(function(row,r){row.split('').forEach(function(a,c){var p=P.plan[r][c],k;
+        if(a!=='_'){fac++;if(a!=='G')ours++;}else emp++;
+        if(a===p){k='ok';ok++;}
+        else if(a==='_'){k='bad';add('e'+p+r,{t:'e',p:p,r:r});}
+        else if(a==='G'){k='bad';add('g'+p+r,{t:'g',p:p,r:r});}
+        else{k='mis';add('m'+a+p+r,{t:'m',a:a,p:p,r:r});}
+        cells.push({r:r,c:c,k:k,a:a});});});
+      var tasks=order.map(function(key){var o=tk[key],n=o.n>1?o.n+' ':'',rak=' (rak '+ROW[o.r]+')';
+        if(o.t==='e')return 'Isi '+n+'slot kosong: '+NM[o.p]+rak;
+        if(o.t==='g')return 'Kembalikan '+n+'slot '+NM[o.p]+' yang diisi pesaing'+rak;
+        return 'Pindahkan '+NM[o.a]+'; slot ini untuk '+NM[o.p]+rak;});
+      return {comp:100*ok/18,share:100*ours/fac,emp:emp,cells:cells,tasks:tasks};}
+    function boxes(A){return A.cells.map(function(x){var p=slot(x.r,x.c),tag=x.k==='ok'?'':(x.k==='mis'?'SALAH POSISI':(x.a==='_'?'KOSONG':'PESAING'));
+      return '<g class="bx '+x.k+'"><rect x="'+(p.x+4)+'" y="'+(p.y+5)+'" width="85" height="80" rx="4"/>'+
+        (tag?'<rect class="tag" x="'+(p.x+4)+'" y="'+(p.y+5)+'" width="'+(tag.length*7+10)+'" height="15" rx="2"/><text class="tt" x="'+(p.x+9+tag.length*3.5)+'" y="'+(p.y+16)+'">'+tag+'</text>':'')+'</g>';}).join('');}
+    reg('plano',{toko:'A',scan:0},function(s){T.clear();mark(w,'toko',s.toko);
+      w.classList.remove('scanning','scanned');$(w,'.packs').innerHTML=packs(s.toko);$(w,'.boxes').innerHTML='';
+      ['.k1','.k2','.k3'].forEach(function(k){var e=$(w,k);e.textContent='–';e.className=k.slice(1);});
+      $(w,'.tasks').innerHTML='<li class="muted">Klik “Pindai foto rak”.</li>';
+      if(!s.scan)return;var A=analyse(s.toko);void w.offsetWidth;w.classList.add('scanning');
+      T.add(function(){$(w,'.boxes').innerHTML=boxes(A);w.classList.remove('scanning');w.classList.add('scanned');
+        var k1=$(w,'.k1'),k2=$(w,'.k2'),k3=$(w,'.k3');
+        k1.textContent=pct(A.comp);k1.className='k1 '+(A.comp>=85?'good':'badv');
+        k2.textContent=pct(A.share);k2.className='k2 '+(A.share>=65?'good':'badv');
+        k3.textContent=A.emp;k3.className='k3 '+(A.emp?'badv':'good');
+        $(w,'.tasks').innerHTML=A.tasks.slice(0,4).map(function(m){return '<li>'+m+'</li>';}).join('');},1050);});
+    onBtn(w,function(b){var k=b.getAttribute('data-k');if(k==='toko')set('plano',{toko:b.getAttribute('data-v'),scan:0});else set('plano',{scan:REG.plano.st.scan+1});});
+  })();
+
+  /* ---- LLM ---- */
+  (function(){var w=W('llm');if(!w)return;var L=DATA.llm,N=L.steps.length;
+    reg('llm',{k:0},function(s){var words=[];for(var i=0;i<s.k;i++)words.push(L.steps[i][0][0]);
+      var html=L.base+(words.length?' ':'')+words.map(function(x,i){return i===words.length-1?'<span class="nw">'+x+'</span>':x;}).join(' ');
+      if(s.k>=N)html+=' <span class="nw">'+L.tail+'</span>';else html+='<span class="cur"></span>';
+      $(w,'.sent').innerHTML=html;
+      var cd=$(w,'.cands'),wr=$(w,'.warn');
+      if(s.k<N){cd.innerHTML='<div class="rh">Kandidat kata berikutnya</div>'+L.steps[s.k].map(function(c,i){return '<div class="cd'+(i?'':' top')+'"><b>'+c[0]+'</b><span class="bar"><i style="width:'+c[1]+'%"></i></span><em>'+c[1]+'%</em></div>';}).join('');
+        wr.className='warn';wr.innerHTML=s.k?'Model memilih kata yang <b>paling sering</b> muncul setelah kata-kata sebelumnya.':'Klik “Kata berikutnya”.';}
+      else{cd.innerHTML='<div class="rh">Selesai</div><div class="cd top"><b>Kalimat lancar</b><span class="bar"><i style="width:100%"></i></span><em>✓</em></div><div class="cd"><b>Sudah dicek data?</b><span class="bar"><i style="width:0"></i></span><em>✗</em></div>';
+        wr.className='warn on';wr.innerHTML='<b>Fasih ≠ benar.</b> Model tidak pernah melihat data penjualan Juli. Alasan “musim hujan” <b>dikarang</b> karena kata-kata itu sering muncul bersama (halusinasi).';}
+      $(w,'[data-k="next"]').disabled=s.k>=N;});
+    onBtn(w,function(b){if(b.getAttribute('data-k')==='next')set('llm',{k:Math.min(N,REG.llm.st.k+1)});else set('llm',{k:0});});
+  })();
+
+  /* ---- suara ---- */
+  (function(){var w=W('suara');if(!w)return;var T=timers();
+    reg('suara',{env:'tenang',play:0},function(s){T.clear();mark(w,'env',s.env);var D=DATA.suara[s.env];
+      w.classList.toggle('bising',s.env==='bising');w.classList.remove('playing');
+      var tx=$(w,'.tx'),ex=$(w,'.ex');ex.className='ex';ex.innerHTML='';
+      if(!s.play){tx.innerHTML='<span class="ph">Klik “Putar rekaman rapat”.</span>';return;}
+      tx.innerHTML=D.w.map(function(x){return '<span'+(x[1]?' class="low" title="keyakinan '+x[1]+'%"':'')+'>'+x[0]+'</span>';}).join(' ');
+      void w.offsetWidth;w.classList.add('playing');
+      $$(tx,'span').forEach(function(sp,i){T.add(function(){sp.classList.add('in');},150+i*150);});
+      var end=150+D.w.length*150;
+      T.add(function(){w.classList.remove('playing');
+        ex.innerHTML='<div><i>Keputusan</i>'+D.kep+'</div><div><i>Tugas: siapa · apa · kapan</i>'+D.tug+'</div><div class="vst '+(D.ok?'ok':'no')+'"><i>Status</i>'+D.st+'</div>';ex.classList.add('in');},end+200);});
+    onBtn(w,function(b){var k=b.getAttribute('data-k');if(k==='env')set('suara',{env:b.getAttribute('data-v'),play:0});else set('suara',{play:REG.suara.st.play+1});});
+  })();
+
+  /* ---- rekomendasi ---- */
+  (function(){var w=W('rekom');if(!w)return;var PR={};DATA.produk.forEach(function(p){PR[p[0]]={em:p[1],nm:p[2]};});
+    reg('rekom',{cart:['kopi']},function(s){
+      $$(w,'.prod').forEach(function(b){b.classList.toggle('on',s.cart.indexOf(b.getAttribute('data-k'))>=0);});
+      $(w,'.cl').innerHTML=s.cart.length?s.cart.map(function(k){return PR[k].em+' '+PR[k].nm;}).join('<br>'):'<span class="muted">kosong</span>';
+      var ol=$(w,'.recs ol');
+      if(!s.cart.length){ol.innerHTML=['mi','telur','kopi'].map(function(k){return '<li class="cold"><span class="em">'+PR[k].em+'</span><b>'+PR[k].nm+'</b><small>produk terlaris (belum ada riwayat)</small></li>';}).join('');return;}
+      var best={};s.cart.forEach(function(a){var co=DATA.co[a];Object.keys(co).forEach(function(b){if(s.cart.indexOf(b)>=0)return;if(!best[b]||co[b]>best[b].v)best[b]={v:co[b],from:a};});});
+      var top=Object.keys(best).sort(function(x,y){return best[y].v-best[x].v;}).slice(0,3);
+      ol.innerHTML=top.map(function(k){return '<li><span class="em">'+PR[k].em+'</span><b>'+PR[k].nm+'</b><small>'+best[k].v+'% pembeli '+PR[best[k].from].nm+' juga membeli ini</small></li>';}).join('');});
+    onBtn(w,function(b){var k=b.getAttribute('data-k'),c=REG.rekom.st.cart.slice(),i=c.indexOf(k);if(i>=0)c.splice(i,1);else c.push(k);set('rekom',{cart:c});});
+  })();
+})();
+</script>
+</body>
+</html>
