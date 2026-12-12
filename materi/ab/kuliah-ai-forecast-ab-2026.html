@@ -385,6 +385,25 @@ table.calc tr.tot td{font-weight:600;border-bottom:2px solid var(--s-ink)}
 .award li b{color:var(--s-ink)}
 .scap{font-family:var(--mono);font-size:.52em;color:var(--s-slate);margin-top:.3em;line-height:1.35}
 
+/* empat jenis analitik dengan definisi */
+.lv4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55em}
+.lv{background:var(--s-card);border-top:.25em solid var(--s-ink);padding:.5em .7em .6em;display:flex;flex-direction:column;gap:.3em}
+.lv.l3,.lv.l4{border-top-color:var(--s-gold2)}
+.lv .lh{display:flex;align-items:baseline;gap:.4em}
+.lv .lh i{font-style:normal;font-family:var(--serif);font-size:1.25em;color:var(--s-gold);line-height:1}
+.lv .lh b{font-size:.92em}
+.lv .lq{font-family:var(--serif);font-size:.8em;font-style:italic;color:var(--s-ink)}
+.lv .ld{font-size:.62em;line-height:1.4;color:var(--s-ink);font-weight:500}
+.lv .lx,.lv .lo{font-size:.56em;line-height:1.38;color:var(--s-ink2)}
+.lv .lx span,.lv .lo span{display:block;font-family:var(--mono);font-size:.82em;letter-spacing:.1em;text-transform:uppercase;color:var(--s-slate)}
+.lv .lx{background:var(--s-panel);padding:.3em .45em;margin-top:auto}
+.lvarrow{position:relative;margin:.35em 0 .1em;height:1em;font-size:.56em;color:var(--s-slate);text-align:center}
+.lvarrow::before{content:"";position:absolute;left:0;right:.6em;top:.5em;height:2px;background:var(--s-rule)}
+.lvarrow::after{content:"";position:absolute;right:0;top:.12em;border:.4em solid transparent;border-left:.7em solid var(--s-rule)}
+.lvarrow span{position:relative;background:var(--s-paper);padding:0 .6em;font-family:var(--mono);letter-spacing:.04em}
+.lv4+.lvarrow+.two-notes{margin-top:.45em}
+.lv4+.lvarrow+.two-notes p{font-size:.7em;padding:.4em .75em}
+
 /* kuliah AI dan forecast */
 .slide h2{max-width:none;font-size:1.38em;margin-bottom:.5em}
 .aside{font-size:.62em;color:var(--s-ink2);margin-top:.6em;line-height:1.4}
@@ -763,24 +782,24 @@ table.calc.dt{font-size:.8em}
   </section></div>
   <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 3</span></div><p class="say">“Lihat kolom paling kanan. Kolom itu tidak berubah. Yang berubah hanya kecepatan di kolom tengah.”</p><p class="tip">Tanyakan ke kelas: langkah mana yang paling lama saat mengerjakan tugas Project? Biasanya membersihkan data.</p></div>
 </article>
-<article class="unit" data-title="Empat tingkat analitik" data-block="1 · Sebelum dan sesudah AI" data-at="6">
+<article class="unit" data-title="Empat tingkat analitik" data-block="1 · Sebelum dan sesudah AI" data-at="5">
   <div class="frame"><section class="slide">
-    <div class="eyebrow">Bagian 1 · Yang tidak berubah: pertanyaannya</div>
-    <h2>Empat pertanyaan analitik tetap sama; AI membuat tingkat atas lebih murah</h2>
-    <div class="stair">
-      <div class="st1"><b>Deskriptif</b><span>Apa yang terjadi?</span><em>Laporan bulanan, dashboard</em></div>
-      <div class="st2"><b>Diagnostik</b><span>Kenapa terjadi?</span><em>Memecah data, bertanya ke lapangan</em></div>
-      <div class="st3"><b>Prediktif</b><span>Apa yang akan terjadi?</span><em>Perkiraan volume, peluang pelanggan berhenti</em></div>
-      <div class="st4"><b>Preskriptif</b><span>Apa yang sebaiknya dilakukan?</span><em>Rute, jadwal, jumlah stok terbaik</em></div>
-    </div>
+    <div class="eyebrow">Bagian 1 · Empat jenis analitik</div>
+    <h2>Empat jenis analitik, empat pertanyaan</h2>
+    <div class="lv4"><div class="lv l1"><div class="lh"><i>1</i><b>Deskriptif</b></div><div class="lq">Apa yang terjadi?</div>
+        <p class="ld">Merangkum data masa lalu menjadi angka dan grafik yang mudah dibaca.</p><p class="lx"><span>Contoh</span>Kiriman Hub Jakarta 2025: 4.444, rata-rata 370 per bulan.</p><p class="lo"><span>Hasilnya</span>laporan bulanan, dashboard, KPI</p></div><div class="lv l2" data-step="1"><div class="lh"><i>2</i><b>Diagnostik</b></div><div class="lq">Kenapa terjadi?</div>
+        <p class="ld">Mencari penyebab dengan memecah data, membandingkan kelompok, dan bertanya ke lapangan.</p><p class="lx"><span>Contoh</span>Penjualan turun karena 15 toko kehabisan stok, bukan karena pembelinya berkurang.</p><p class="lo"><span>Hasilnya</span>drill-down, perbandingan, akar masalah</p></div><div class="lv l3" data-step="2"><div class="lh"><i>3</i><b>Prediktif</b></div><div class="lq">Apa yang akan terjadi?</div>
+        <p class="ld">Memperkirakan kejadian berikutnya dari pola data masa lalu, dalam bentuk rentang atau peluang.</p><p class="lx"><span>Contoh</span>Kiriman Jan–Mar 2026 sekitar 370 per bulan, kemungkinan 320–425.</p><p class="lo"><span>Hasilnya</span>forecast, peluang, skor risiko</p></div><div class="lv l4" data-step="3"><div class="lh"><i>4</i><b>Preskriptif</b></div><div class="lq">Apa yang sebaiknya dilakukan?</div>
+        <p class="ld">Menyarankan tindakan terbaik dengan menimbang tujuan, batasan, dan pilihan yang ada.</p><p class="lx"><span>Contoh</span>Tambah 2 kurir tetap di Januari; pakai kurir harian saat kiriman di atas 400.</p><p class="lo"><span>Hasilnya</span>rekomendasi, optimasi, skenario what-if</p></div></div>
+    <div class="lvarrow"><span>makin ke kanan: makin bernilai untuk keputusan, makin sulit dibuat</span></div>
     <div class="two-notes">
-      <p data-step="1"><b>Sebelum AI:</b> banyak perusahaan berhenti di deskriptif karena membuat perkiraan butuh ahli dan waktu.</p>
-      <p data-step="2"><b>Sesudah AI:</b> perkiraan sederhana bisa dibuat dalam menit. Tetapi “kenapa” tetap butuh orang yang paham lapangan.</p>
+      <p data-step="4"><b>Sebelum AI:</b> banyak perusahaan berhenti di deskriptif karena membuat perkiraan butuh ahli dan waktu.</p>
+      <p data-step="5"><b>Sesudah AI:</b> perkiraan sederhana bisa dibuat dalam menit. Tetapi “kenapa” tetap butuh orang yang paham lapangan.</p>
     </div>
     <span class="foot">Analitika Bisnis · Kuliah offline · AI dan forecast</span>
     <span class="num">04</span>
   </section></div>
-  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 6</span></div><p class="say">“Empat pertanyaan ini sudah kita pelajari sebelum UTS. AI tidak menambah pertanyaan baru; AI membuat dua anak tangga atas lebih mudah dicapai.”</p><p class="tip">Kaitkan dengan SI ADI DEMEN BABI: pertanyaan “kenapa” dijawab dengan bertanya ke pengguna, bukan ke AI.</p></div>
+  <div class="notes"><div class="nh"><b>Catatan dosen</b><span class="min">Menit 5</span></div><p class="say">“Definisikan satu per satu. Deskriptif merangkum yang sudah terjadi. Diagnostik mencari sebabnya. Prediktif memperkirakan yang akan terjadi. Preskriptif menyarankan tindakan. Pertanyaannya tetap sama sejak sebelum ada AI; yang berubah hanya seberapa mudah kita mencapai tingkat tiga dan empat.”</p><p class="tip">Klik untuk membuka kartu satu per satu, lalu dua catatan sebelum dan sesudah AI. Contoh deskriptif, prediktif, dan preskriptif memakai data demo Hub Jakarta yang dipakai lagi di bagian 6. Kaitkan diagnostik dengan SI ADI DEMEN BABI: pertanyaan “kenapa” dijawab dengan data dan bertanya ke pengguna, bukan ke AI.</p></div>
 </article>
 <article class="unit" data-title="Tiga posisi AI" data-block="2 · Posisi AI di bisnis" data-at="9">
   <div class="frame"><section class="slide">
