@@ -516,7 +516,12 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
       if (r && r.ok) {
         S.terkirim = true; clearInterval(S.iv);
         try { localStorage.removeItem(kunciDraf()); localStorage.removeItem(kunciDraf() + ':pg'); } catch (e) {}
-        if (CFG.pg) { ringkasPG(); ringkasSalah(); $('kembali').hidden = false; }
+        if (CFG.pg && CFG.ujian) {
+          var dj = CFG.items.filter(function (it) { return S.pg.jaw[it.no]; }).length;
+          $('leadSelesai').textContent = 'Terima kasih. ' + dj + ' dari ' + CFG.items.length +
+            ' jawaban sudah terkirim. Nilai diumumkan dosen setelah ujian selesai. Anda boleh menutup halaman ini.';
+          $('kembali').hidden = false;
+        } else if (CFG.pg) { ringkasPG(); ringkasSalah(); $('kembali').hidden = false; }
         $('panelMateri').hidden = true;
         $('vKuis').hidden = true; $('bar').hidden = true; $('vSelesai').hidden = false;
         window.scrollTo(0, 0);
@@ -536,15 +541,22 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
 
   /* ================================================================ pilihan ganda
      Sel Soal: [PG] [HAL n] judul halaman [SOAL] pertanyaan [A] .. [B] .. [C] .. [D] .. [KUNCI] X [PENJELASAN] ..
+     Mode ujian boleh punya pilihan kelima: ... [D] .. [E] .. (tanpa [KUNCI]); skor per pilihan dihitung dosen di luar hub.
      Soal dikelompokkan per halaman. Satu halaman dicek sekaligus; setelah dicek, kunci dan penjelasan
      tampil dan jawaban halaman itu terkunci. Jawaban dikirim ke Apps Script yang sama (lembar Jawaban).
      Opsional, ringkasan materi halaman (cukup di satu sel per halaman), sebelum [SOAL]:
        [MATERI] kalimat pembuka | Judul :: isi | Judul :: • butir • butir | ...
-     Tampil sebagai slide sebelum soal halaman itu, dan bisa dibuka lagi lewat tombol Materi. */
+     Tampil sebagai slide sebelum soal halaman itu, dan bisa dibuka lagi lewat tombol Materi.
+     MODE UJIAN: bila SEMUA sel ditulis tanpa [KUNCI] dan [PENJELASAN] (berhenti setelah [D] ..), kuis berjalan
+     sebagai ujian: tidak ada Cek jawaban per halaman, kunci/penjelasan/skor tidak pernah tampil (dan tidak ada
+     di Sheet maupun di browser), jawaban bisa diubah dan halaman bisa dibolak-balik sampai Kirim, dan yang
+     dikirim hanya huruf pilihan. Nilai dihitung dosen dari lembar Jawaban dengan kunci yang disimpan privat. */
   var MATERI_RE = /\[MATERI\]\s*([\s\S]*?)\s*(?=\[SOAL\])/i;
   // Opsional, di akhir sel: [SALAH A] alasan pilihan A keliru [SALAH B] ... (dipakai di ringkasan kesalahan)
   var SALAH_RE = /\[SALAH\s*([ABCD])\]\s*([\s\S]*?)\s*(?=\[SALAH\s*[ABCD]\]|$)/gi;
   var PG_RE =/^\s*\[PG\]\s*\[HAL\s*(\d+)\]\s*([\s\S]*?)\s*\[SOAL\]\s*([\s\S]*?)\s*\[A\]\s*([\s\S]*?)\s*\[B\]\s*([\s\S]*?)\s*\[C\]\s*([\s\S]*?)\s*\[D\]\s*([\s\S]*?)\s*\[KUNCI\]\s*([ABCD])\s*\[PENJELASAN\]\s*([\s\S]*)$/i;
+  var PG_UJIAN_RE = /^\s*\[PG\]\s*\[HAL\s*(\d+)\]\s*([\s\S]*?)\s*\[SOAL\]\s*([\s\S]*?)\s*\[A\]\s*([\s\S]*?)\s*\[B\]\s*([\s\S]*?)\s*\[C\]\s*([\s\S]*?)\s*\[D\]\s*([\s\S]*?)\s*(?:\[E\]\s*([\s\S]*?)\s*)?$/i;
+  var HURUF5 = ['A', 'B', 'C', 'D', 'E'];
   var HURUF = ['A', 'B', 'C', 'D'];
   function esc(x) {
     return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
@@ -557,12 +569,18 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
       if (mt) { materi = mt[1]; teks = teks.replace(MATERI_RE, ''); }
       var salah = {};
       teks = teks.replace(SALAH_RE, function (_, L, isi) { salah[L.toUpperCase()] = isi; return ''; });
-      var m = PG_RE.exec(teks);
+      var m = PG_RE.exec(teks), ujian = false;
+      if (!m && !/\[KUNCI\]/i.test(teks)) { m = PG_UJIAN_RE.exec(teks); ujian = !!m; }
       if (!m) { if (rusak === null) rusak = q.no; return; }
       items.push({ no: q.no, hal: Number(m[1]), judul: m[2], soal: m[3], materi: materi, salah: salah,
-                   ops: { A: m[4], B: m[5], C: m[6], D: m[7] }, kunci: m[8].toUpperCase(), jelas: m[9].trim() });
+                   ops: { A: m[4], B: m[5], C: m[6], D: m[7], E: ujian && m[8] !== undefined ? m[8] : undefined },
+                   huruf: ujian && m[8] !== undefined ? HURUF5 : HURUF,
+                   kunci: ujian ? '' : m[8].toUpperCase(), jelas: ujian ? '' : m[9].trim() });
     });
     if (rusak !== null) { kosong('Format soal pilihan ganda no. ' + rusak + ' tidak lengkap. Hubungi dosen.'); return false; }
+    var nKunci = items.filter(function (it) { return it.kunci; }).length;
+    if (nKunci && nKunci < items.length) { kosong('Sebagian soal punya kunci dan sebagian tidak. Hubungi dosen.'); return false; }
+    CFG.ujian = nKunci === 0;
     var peta = {}, hal = [];
     items.forEach(function (it) {
       if (!peta[it.hal]) { peta[it.hal] = { hal: it.hal, judul: it.judul, materi: '', items: [] }; hal.push(peta[it.hal]); }
@@ -572,8 +590,20 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
     var adaMateri = hal.some(function (h) { return h.materi; });
     hal.sort(function (a, b) { return a.hal - b.hal; });
     CFG.pg = true; CFG.items = items; CFG.halaman = hal;
-    $('ebMasuk').textContent = 'Kuis pilihan ganda'; $('ebKuis').textContent = 'Kuis pilihan ganda';
+    var label = CFG.ujian ? 'Ujian pilihan ganda' : 'Kuis pilihan ganda';
+    $('ebMasuk').textContent = label; $('ebKuis').textContent = label;
     $('info').textContent = items.length + ' soal pilihan ganda · ' + hal.length + ' halaman · ' + cfg.durasi + ' menit';
+    if (CFG.ujian) {
+      $('catatan').innerHTML =
+        'Cara mengerjakan:<ul>' +
+        '<li>Ujian terdiri dari ' + hal.length + ' halaman. Pilih satu jawaban untuk setiap soal.</li>' +
+        '<li>Anda bisa kembali ke halaman sebelumnya dan mengubah jawaban kapan saja sampai menekan <b>Kirim jawaban</b> di halaman terakhir.</li>' +
+        '<li>Kunci dan skor tidak ditampilkan. Nilai diumumkan dosen setelah ujian selesai.</li>' +
+        '<li>Halaman ini mencatat berapa kali dan berapa lama Anda meninggalkannya, serta percobaan menyalin soal (diblokir).</li>' +
+        '</ul>Waktu berjalan sejak Anda menekan Mulai dan tidak berulang bila halaman dimuat ulang. ' +
+        'Jawaban tersimpan di perangkat ini dan terkirim saat Anda menekan <b>Kirim jawaban</b>, atau otomatis saat waktu habis.';
+      return true;
+    }
     $('catatan').innerHTML =
       'Cara mengerjakan:<ul>' +
       '<li>Kuis terdiri dari ' + hal.length + ' halaman. Jawab semua soal di satu halaman, lalu tekan <b>Cek jawaban</b>.</li>' +
@@ -596,8 +626,11 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
       if (d.mulai) S.pg.mulai = d.mulai;
     } catch (e) {}
   }
-  function halamanTerbuka() {   // indeks halaman pertama yang belum dicek (atau halaman terakhir)
-    for (var i = 0; i < CFG.halaman.length; i++) if (!S.pg.cek[CFG.halaman[i].hal]) return i;
+  function halamanLengkap(P) { return P.items.every(function (it) { return S.pg.jaw[it.no]; }); }
+  function halamanTerbuka() {   // indeks halaman pertama yang belum dicek / belum lengkap (atau halaman terakhir)
+    for (var i = 0; i < CFG.halaman.length; i++) {
+      if (CFG.ujian ? !halamanLengkap(CFG.halaman[i]) : !S.pg.cek[CFG.halaman[i].hal]) return i;
+    }
     return CFG.halaman.length - 1;
   }
 
@@ -646,7 +679,8 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
   function langkah(idx) {
     var html = '<div class="pgstep" aria-hidden="true">';
     CFG.halaman.forEach(function (h, i) {
-      html += '<span class="' + (i === idx ? 'cur' : (S.pg.cek[h.hal] ? 'done' : '')) + '"></span>';
+      var selesai = CFG.ujian ? halamanLengkap(h) : S.pg.cek[h.hal];
+      html += '<span class="' + (i === idx ? 'cur' : (selesai ? 'done' : '')) + '"></span>';
     });
     return html + '</div>';
   }
@@ -672,7 +706,8 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
     var html = '<div class="pghead">' + langkah(idx);
     html += '<div class="eyebrow">Halaman ' + (idx + 1) + ' dari ' + CFG.halaman.length + '</div>' +
             '<h2 class="pgjudul">' + esc(P.judul) + '</h2>' +
-            (cek ? '<p class="pgskor">Skor halaman ini: <b>' + benarN + ' dari ' + P.items.length + '</b>. Baca penjelasan di setiap soal.</p>'
+            (CFG.ujian ? '<p class="pginfo">Pilih satu jawaban untuk setiap soal. Jawaban masih bisa diubah sampai Anda menekan Kirim jawaban.</p>'
+             : cek ? '<p class="pgskor">Skor halaman ini: <b>' + benarN + ' dari ' + P.items.length + '</b>. Baca penjelasan di setiap soal.</p>'
                  : '<p class="pginfo">Jawab semua soal, lalu tekan Cek jawaban. Setelah dicek, jawaban terkunci.</p>') +
             '</div>';
     P.items.forEach(function (it, i) {
@@ -680,7 +715,7 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
       html += '<div class="card pgq' + (cek ? ' dicek' : '') + '" id="pq' + it.no + '">' +
               '<p class="q"><span class="qno">' + (i + 1) + '</span>' + esc(it.soal) + '</p>' +
               '<div class="pgop" role="radiogroup" aria-label="Pilihan soal ' + (i + 1) + '">';
-      HURUF.forEach(function (L) {
+      (it.huruf || HURUF).forEach(function (L) {
         var k = 'op' + (pil === L ? ' dipilih' : '');
         if (cek) { if (L === it.kunci) k += ' benar'; else if (pil === L) k += ' salah'; }
         html += '<label class="' + k + '"><input type="radio" name="r' + it.no + '" value="' + L + '"' +
@@ -718,7 +753,13 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
     $('bHalSebelum').hidden = S.pg.idx === 0;
     $('bMateri').hidden = !P.materi || S.pg.modeMateri;
     $('errKirim').hidden = true;
-    if (S.pg.modeMateri) {
+    if (CFG.ujian) {
+      var total = CFG.items.length, semua = CFG.items.filter(function (it) { return S.pg.jaw[it.no]; }).length;
+      b.disabled = false;
+      b.textContent = S.pg.idx < CFG.halaman.length - 1
+        ? 'Lanjut ke halaman ' + (S.pg.idx + 2) + ' (' + terjawab + '/' + n + ' dijawab)'
+        : 'Kirim jawaban (' + semua + '/' + total + ' dijawab)';
+    } else if (S.pg.modeMateri) {
       b.textContent = 'Mulai soal (' + n + ')'; b.disabled = false;
     } else if (!cek) {
       b.textContent = terjawab < n ? 'Cek jawaban (' + terjawab + '/' + n + ')' : 'Cek jawaban';
@@ -733,6 +774,13 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
   $('bAksi').addEventListener('click', function () {
     if (!CFG || !CFG.pg || S.mengirim || S.terkirim) return;
     var P = CFG.halaman[S.pg.idx];
+    if (CFG.ujian && !S.pg.modeMateri) {
+      if (S.pg.idx < CFG.halaman.length - 1) { tampilHal(S.pg.idx + 1); return; }
+      var belum = CFG.items.filter(function (it) { return !S.pg.jaw[it.no]; }).length;
+      tanya(belum ? 'Masih ada ' + belum + ' soal yang belum dijawab. Tetap kirim sekarang?'
+                  : 'Kirim semua jawaban sekarang? Jawaban tidak bisa diubah setelahnya.', 'Kirim', function () { kirim(false); });
+      return;
+    }
     if (S.pg.modeMateri) {
       S.pg.mulai[P.hal] = true; simpanPG(); tampilHal(S.pg.idx);
     } else if (!S.pg.cek[P.hal]) {
@@ -752,7 +800,7 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
   function jawabanPG() {
     return CFG.items.map(function (it) {
       var L = S.pg.jaw[it.no] || '';
-      return { no: it.no, jawaban: L ? L + (L === it.kunci ? ' · benar' : ' · salah (kunci ' + it.kunci + ')') : '',
+      return { no: it.no, jawaban: CFG.ujian ? L : (L ? L + (L === it.kunci ? ' · benar' : ' · salah (kunci ' + it.kunci + ')') : ''),
                diketik: 0, tempel: 0, aktifMs: 0 };
     });
   }
