@@ -75,6 +75,11 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
 .pgstep span.done{background:#2f7d5b}.pgstep span.cur{background:var(--gold)}
 .pgjudul{font-family:Georgia,serif;font-size:clamp(21px,3vw,26px);line-height:1.2;margin:4px 0 6px}
 .pginfo{color:var(--muted);font-size:14px}
+.pgal{margin-top:12px}.pgal label{display:block;font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.pgal textarea{min-height:88px}.pgal .alct{font-size:12px;color:var(--muted);margin-top:4px;text-align:right}
+.pgal.kurang textarea{border-color:var(--red)}
+.nilaiPG{border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;margin:6px 0 4px;background:#fff}
+.nilaiPG .v{font-size:42px;font-weight:700;color:var(--navy);line-height:1.1}.nilaiPG .k{color:var(--muted);font-size:14px;margin-top:6px}
 .pgskor{font-size:15px;background:#eef6f1;border:1px solid #cfe5d8;color:#1f5c42;border-radius:10px;padding:10px 14px}
 .pgop{display:flex;flex-direction:column;gap:8px;-webkit-user-select:none;user-select:none}
 .pgop .op{display:flex;align-items:flex-start;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;
@@ -453,6 +458,28 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
     ta.addEventListener('input', function () { hitung(no); clearTimeout(ta._d); ta._d = setTimeout(simpanDraf, 600); });
   }
 
+  // Kotak alasan (pilihan ganda + alasan): pencatatan sama dengan kotak esai, disimpan per nomor soal.
+  function pasangAlasan(ta, no) {
+    var s = S.pg.met[no] || (S.pg.met[no] = { diketik: 0, tempel: 0, aktifMs: 0 }), fokus = null;
+    function blokir(e) { e.preventDefault(); s.tempel++; simpanPG(); toast('Menempel teks tidak diizinkan. Tulis alasan Anda sendiri.'); }
+    ta.addEventListener('paste', blokir);
+    ta.addEventListener('drop', blokir);
+    ta.addEventListener('beforeinput', function (e) {
+      var t = e.inputType || '';
+      if (t.indexOf('insertFromPaste') === 0 || t === 'insertFromDrop' || t === 'insertFromYank') { blokir(e); return; }
+      if (t === 'insertText' && e.data) s.diketik += e.data.length;
+      else if (t === 'insertLineBreak' || t === 'insertParagraph') s.diketik += 1;
+    });
+    ta.addEventListener('compositionend', function (e) { if (e.data) s.diketik += e.data.length; });
+    ta.addEventListener('focus', function () { fokus = Date.now(); });
+    ta.addEventListener('blur', function () { if (fokus) { s.aktifMs += Date.now() - fokus; fokus = null; simpanPG(); } });
+    ta.addEventListener('input', function () {
+      S.pg.alasan[no] = ta.value; $('alc' + no).textContent = ta.value.length + ' karakter';
+      ta.parentNode.classList.remove('kurang');
+      clearTimeout(ta._d); ta._d = setTimeout(simpanPG, 600);
+    });
+  }
+
   /* ---------------------------------------------------------- pencatatan halaman */
   function pasangHalaman() {
     function pergi() { if (S.terkirim || S.keluarSejak !== null) return; S.keluarSejak = Date.now(); S.keluar++; }
@@ -516,7 +543,15 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
       if (r && r.ok) {
         S.terkirim = true; clearInterval(S.iv);
         try { localStorage.removeItem(kunciDraf()); localStorage.removeItem(kunciDraf() + ':pg'); } catch (e) {}
-        if (CFG.pg && CFG.ujian) {
+        if (CFG.pg && CFG.bertingkat) {
+          var nj = CFG.items.filter(function (it) { return S.pg.jaw[it.no]; }).length, rg = rentangNilai();
+          $('leadSelesai').textContent = 'Terima kasih. ' + nj + ' dari ' + CFG.items.length + ' jawaban' +
+            (CFG.alasan ? ' beserta alasannya' : '') + ' sudah terkirim.';
+          $('ringkasPG').innerHTML = '<div class="nilaiPG"><div class="eyebrow">Nilai perkiraan</div><div class="v">' +
+            angka(Math.round(nilaiPG() * 10) / 10) + '</div><div class="k">Skala ' + angka(rg.min) + '–' + angka(rg.max) +
+            ', dihitung dari pilihan Anda. Nilai resmi ditetapkan dosen.</div></div>';
+          $('ringkasPG').hidden = false; $('kembali').hidden = false;
+        } else if (CFG.pg && CFG.ujian) {
           var dj = CFG.items.filter(function (it) { return S.pg.jaw[it.no]; }).length;
           $('leadSelesai').textContent = 'Terima kasih. ' + dj + ' dari ' + CFG.items.length +
             ' jawaban sudah terkirim. Nilai diumumkan dosen setelah ujian selesai. Anda boleh menutup halaman ini.';
@@ -542,6 +577,8 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
   /* ================================================================ pilihan ganda
      Sel Soal: [PG] [HAL n] judul halaman [SOAL] pertanyaan [A] .. [B] .. [C] .. [D] .. [KUNCI] X [PENJELASAN] ..
      Mode ujian boleh punya pilihan kelima: ... [D] .. [E] .. (tanpa [KUNCI]); skor per pilihan dihitung dosen di luar hub.
+     Mode ujian + nilai: tambahkan [SKOR] A=.. B=.. C=.. D=.. E=.. KOSONG=.. (nilai tampil setelah kirim, tanpa kunci per soal)
+     dan/atau [ALASAN] (kotak alasan tertulis di bawah pilihan).
      Soal dikelompokkan per halaman. Satu halaman dicek sekaligus; setelah dicek, kunci dan penjelasan
      tampil dan jawaban halaman itu terkunci. Jawaban dikirim ke Apps Script yang sama (lembar Jawaban).
      Opsional, ringkasan materi halaman (cukup di satu sel per halaman), sebelum [SOAL]:
@@ -557,6 +594,9 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
   var PG_RE =/^\s*\[PG\]\s*\[HAL\s*(\d+)\]\s*([\s\S]*?)\s*\[SOAL\]\s*([\s\S]*?)\s*\[A\]\s*([\s\S]*?)\s*\[B\]\s*([\s\S]*?)\s*\[C\]\s*([\s\S]*?)\s*\[D\]\s*([\s\S]*?)\s*\[KUNCI\]\s*([ABCD])\s*\[PENJELASAN\]\s*([\s\S]*)$/i;
   var PG_UJIAN_RE = /^\s*\[PG\]\s*\[HAL\s*(\d+)\]\s*([\s\S]*?)\s*\[SOAL\]\s*([\s\S]*?)\s*\[A\]\s*([\s\S]*?)\s*\[B\]\s*([\s\S]*?)\s*\[C\]\s*([\s\S]*?)\s*\[D\]\s*([\s\S]*?)\s*(?:\[E\]\s*([\s\S]*?)\s*)?$/i;
   var HURUF5 = ['A', 'B', 'C', 'D', 'E'];
+  // Opsional (mode ujian): [SKOR] A=3.75 B=5 C=2.5 D=4.375 E=3.125 KOSONG=2.5 -> nilai dihitung di browser setelah kirim;
+  // [ALASAN] -> kotak alasan tertulis di bawah pilihan.
+  var SKOR_RE = /\s*\[SKOR\]\s*([^\[]*)/i, ALASAN_RE = /\s*\[ALASAN\]\s*/i;
   var HURUF = ['A', 'B', 'C', 'D'];
   function esc(x) {
     return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
@@ -569,18 +609,35 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
       if (mt) { materi = mt[1]; teks = teks.replace(MATERI_RE, ''); }
       var salah = {};
       teks = teks.replace(SALAH_RE, function (_, L, isi) { salah[L.toUpperCase()] = isi; return ''; });
+      var skor = null, skorKosong = 0, mintaAlasan = false, ms = SKOR_RE.exec(teks);
+      if (ms) {
+        skor = {};
+        ms[1].replace(/([A-E]|KOSONG)\s*=\s*(-?[\d.,]+)/gi, function (_, k, v) {
+          v = Number(String(v).replace(',', '.'));
+          if (k.toUpperCase() === 'KOSONG') skorKosong = v; else skor[k.toUpperCase()] = v;
+        });
+        teks = teks.replace(SKOR_RE, ' ');
+      }
+      if (ALASAN_RE.test(teks)) { mintaAlasan = true; teks = teks.replace(ALASAN_RE, ' '); }
       var m = PG_RE.exec(teks), ujian = false;
       if (!m && !/\[KUNCI\]/i.test(teks)) { m = PG_UJIAN_RE.exec(teks); ujian = !!m; }
       if (!m) { if (rusak === null) rusak = q.no; return; }
       items.push({ no: q.no, hal: Number(m[1]), judul: m[2], soal: m[3], materi: materi, salah: salah,
                    ops: { A: m[4], B: m[5], C: m[6], D: m[7], E: ujian && m[8] !== undefined ? m[8] : undefined },
                    huruf: ujian && m[8] !== undefined ? HURUF5 : HURUF,
-                   kunci: ujian ? '' : m[8].toUpperCase(), jelas: ujian ? '' : m[9].trim() });
+                   kunci: ujian ? '' : m[8].toUpperCase(), jelas: ujian ? '' : m[9].trim(),
+                   skor: skor, skorKosong: skorKosong, alasan: mintaAlasan });
+      var it = items[items.length - 1];
+      if (skor && (it.huruf || HURUF).some(function (L) { return !(skor[L] >= 0); })) { items.pop(); if (rusak === null) rusak = q.no; }
     });
     if (rusak !== null) { kosong('Format soal pilihan ganda no. ' + rusak + ' tidak lengkap. Hubungi dosen.'); return false; }
     var nKunci = items.filter(function (it) { return it.kunci; }).length;
     if (nKunci && nKunci < items.length) { kosong('Sebagian soal punya kunci dan sebagian tidak. Hubungi dosen.'); return false; }
     CFG.ujian = nKunci === 0;
+    var nSkor = items.filter(function (it) { return it.skor; }).length;
+    if (nSkor && (nSkor < items.length || !CFG.ujian)) { kosong('Sebagian soal punya [SKOR] dan sebagian tidak. Hubungi dosen.'); return false; }
+    CFG.bertingkat = nSkor > 0;
+    CFG.alasan = CFG.ujian && items.some(function (it) { return it.alasan; });
     var peta = {}, hal = [];
     items.forEach(function (it) {
       if (!peta[it.hal]) { peta[it.hal] = { hal: it.hal, judul: it.judul, materi: '', items: [] }; hal.push(peta[it.hal]); }
@@ -590,9 +647,25 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
     var adaMateri = hal.some(function (h) { return h.materi; });
     hal.sort(function (a, b) { return a.hal - b.hal; });
     CFG.pg = true; CFG.items = items; CFG.halaman = hal;
-    var label = CFG.ujian ? 'Ujian pilihan ganda' : 'Kuis pilihan ganda';
+    var label = CFG.alasan ? 'Pilihan ganda + alasan' : CFG.ujian ? 'Ujian pilihan ganda' : 'Kuis pilihan ganda';
     $('ebMasuk').textContent = label; $('ebKuis').textContent = label;
-    $('info').textContent = items.length + ' soal pilihan ganda · ' + hal.length + ' halaman · ' + cfg.durasi + ' menit';
+    $('info').textContent = items.length + ' soal pilihan ganda' + (CFG.alasan ? ' + alasan' : '') + ' · ' + hal.length + ' halaman · ' + cfg.durasi + ' menit';
+    if (CFG.bertingkat) {
+      var r = rentangNilai(), semua = [];
+      items.forEach(function (it) { (it.huruf || HURUF).forEach(function (L) { semua.push(it.skor[L]); }); });
+      $('catatan').innerHTML =
+        'Cara mengerjakan:<ul>' +
+        '<li>Terdiri dari ' + items.length + ' soal dalam ' + hal.length + ' halaman. Untuk setiap soal, pilih satu jawaban' +
+          (CFG.alasan ? ', lalu tulis <b>alasan</b> Anda di kotak di bawahnya dengan kalimat sendiri (minimal satu kalimat). Menempel teks ke kotak alasan diblokir.' : '.') + '</li>' +
+        '<li>Setiap pilihan bernilai ' + angka(Math.min.apply(null, semua)) + ' sampai ' + angka(Math.max.apply(null, semua)) +
+          '; soal yang tidak dijawab bernilai ' + angka(items[0].skorKosong) + '. Nilai = jumlah skor (' + angka(r.min) + '–' + angka(r.max) +
+          ') dan tampil setelah Anda mengirim. Skor per soal dan kunci tidak ditampilkan.</li>' +
+        '<li>Anda bisa kembali ke halaman sebelumnya dan mengubah jawaban' + (CFG.alasan ? ' maupun alasan' : '') + ' sampai menekan <b>Kirim jawaban</b> di halaman terakhir.</li>' +
+        '<li>Halaman ini mencatat berapa kali dan berapa lama Anda meninggalkannya, serta percobaan menyalin soal (diblokir).</li>' +
+        '</ul>Waktu berjalan sejak Anda menekan Mulai dan tidak berulang bila halaman dimuat ulang. ' +
+        'Jawaban tersimpan di perangkat ini dan terkirim saat Anda menekan <b>Kirim jawaban</b>, atau otomatis saat waktu habis.';
+      return true;
+    }
     if (CFG.ujian) {
       $('catatan').innerHTML =
         'Cara mengerjakan:<ul>' +
@@ -615,8 +688,22 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
     return true;
   }
 
+  function angka(x) { return (Math.round(x * 1000) / 1000).toLocaleString('id-ID'); }
+  function rentangNilai() {
+    var mn = 0, mx = 0;
+    CFG.items.forEach(function (it) {
+      var v = (it.huruf || HURUF).map(function (L) { return it.skor[L]; });
+      mn += Math.min(Math.min.apply(null, v), it.skorKosong); mx += Math.max(Math.max.apply(null, v), it.skorKosong);
+    });
+    return { min: mn, max: mx };
+  }
+  function nilaiPG() {
+    return CFG.items.reduce(function (t, it) { var L = S.pg.jaw[it.no]; return t + (L ? it.skor[L] : it.skorKosong); }, 0);
+  }
+  function alasanKurang(it) { return !!(it && it.alasan && S.pg.jaw[it.no] && (S.pg.alasan[it.no] || '').trim().length < 15); }
   function simpanPG() {
-    try { localStorage.setItem(kunciDraf() + ':pg', JSON.stringify({ jaw: S.pg.jaw, cek: S.pg.cek, mulai: S.pg.mulai })); } catch (e) {}
+    try { localStorage.setItem(kunciDraf() + ':pg', JSON.stringify({ jaw: S.pg.jaw, cek: S.pg.cek, mulai: S.pg.mulai,
+                                                                       alasan: S.pg.alasan, met: S.pg.met })); } catch (e) {}
   }
   function muatPG() {
     try {
@@ -624,6 +711,8 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
       if (d.jaw) S.pg.jaw = d.jaw;
       if (d.cek) S.pg.cek = d.cek;
       if (d.mulai) S.pg.mulai = d.mulai;
+      if (d.alasan) S.pg.alasan = d.alasan;
+      if (d.met) S.pg.met = d.met;
     } catch (e) {}
   }
   function halamanLengkap(P) { return P.items.every(function (it) { return S.pg.jaw[it.no]; }); }
@@ -638,8 +727,9 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
     $('vMasuk').hidden = true; $('vKuis').hidden = false; $('bar').hidden = false;
     $('kembali').hidden = true; $('bKirim').hidden = true; $('bAksi').hidden = false;
     $('siapa').textContent = S.nama + ' · ' + S.nim;
-    S.pg = { jaw: {}, cek: {}, mulai: {}, idx: 0, modeMateri: false };
+    S.pg = { jaw: {}, cek: {}, mulai: {}, alasan: {}, met: {}, idx: 0, modeMateri: false };
     muatPG();
+    window.addEventListener('pagehide', function () { if (!S.terkirim) simpanPG(); });
     pasangHalaman();
     tampilHal(halamanTerbuka());
     detak(); S.iv = setInterval(detak, 1000);
@@ -723,6 +813,13 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
                 '<span class="ol">' + L + '</span><span class="ot">' + esc(it.ops[L]) + '</span></label>';
       });
       html += '</div>';
+      if (CFG.ujian && it.alasan) {
+        var al = S.pg.alasan[it.no] || '';
+        html += '<div class="pgal' + (alasanKurang(it) && S.pg.tandai ? ' kurang' : '') + '"><label for="al' + it.no + '">Alasan Anda memilih jawaban ini</label>' +
+                '<textarea id="al' + it.no + '" rows="3" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences" ' +
+                'placeholder="Tulis dengan kalimat sendiri, minimal satu kalimat.">' + esc(al) + '</textarea>' +
+                '<div class="alct" id="alc' + it.no + '">' + al.length + ' karakter</div></div>';
+      }
       if (cek) {
         var ok = pil === it.kunci;
         html += '<div class="pgx ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? 'Benar.' : (pil ? 'Belum tepat.' : 'Tidak dijawab.')) +
@@ -742,6 +839,7 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
           simpanPG(); perbaruiBar();
         });
       });
+      Array.prototype.forEach.call($('daftarSoal').querySelectorAll('.pgal textarea'), function (ta) { pasangAlasan(ta, Number(ta.id.slice(2))); });
     }
     perbaruiBar();
     window.scrollTo(0, 0);
@@ -777,8 +875,14 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
     if (CFG.ujian && !S.pg.modeMateri) {
       if (S.pg.idx < CFG.halaman.length - 1) { tampilHal(S.pg.idx + 1); return; }
       var belum = CFG.items.filter(function (it) { return !S.pg.jaw[it.no]; }).length;
-      tanya(belum ? 'Masih ada ' + belum + ' soal yang belum dijawab. Tetap kirim sekarang?'
-                  : 'Kirim semua jawaban sekarang? Jawaban tidak bisa diubah setelahnya.', 'Kirim', function () { kirim(false); });
+      var tanpaAlasan = CFG.items.filter(alasanKurang).length, bagian = [];
+      if (belum) bagian.push(belum + ' soal belum dijawab');
+      if (tanpaAlasan) bagian.push(tanpaAlasan + ' alasan masih kosong atau terlalu pendek');
+      if (tanpaAlasan) { S.pg.tandai = true; Array.prototype.forEach.call(document.querySelectorAll('.pgal'), function (d) {
+        var no = Number(d.querySelector('textarea').id.slice(2)); d.classList.toggle('kurang', alasanKurang(CFG.items.filter(function (it) { return it.no === no; })[0]));
+      }); }
+      tanya(bagian.length ? 'Masih ada ' + bagian.join(' dan ') + '. Tetap kirim sekarang?'
+                          : 'Kirim semua jawaban sekarang? Jawaban tidak bisa diubah setelahnya.', 'Kirim', function () { kirim(false); });
       return;
     }
     if (S.pg.modeMateri) {
@@ -800,6 +904,12 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
   function jawabanPG() {
     return CFG.items.map(function (it) {
       var L = S.pg.jaw[it.no] || '';
+      if (CFG.ujian && (it.alasan || it.skor)) {
+        var m = S.pg.met[it.no] || {}, al = (S.pg.alasan[it.no] || '').trim();
+        return { no: it.no,
+                 jawaban: (L || '-') + (it.skor ? ' (skor ' + angka(L ? it.skor[L] : it.skorKosong) + ')' : '') + (it.alasan ? ' · Alasan: ' + al : ''),
+                 diketik: m.diketik || 0, tempel: m.tempel || 0, aktifMs: m.aktifMs || 0 };
+      }
       return { no: it.no, jawaban: CFG.ujian ? L : (L ? L + (L === it.kunci ? ' · benar' : ' · salah (kunci ' + it.kunci + ')') : ''),
                diketik: 0, tempel: 0, aktifMs: 0 };
     });
