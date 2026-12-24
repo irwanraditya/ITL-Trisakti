@@ -46,8 +46,18 @@ input{width:min(380px,100%);padding:13px 16px;border:1px solid var(--line);borde
 .gallery small{color:var(--muted);font-weight:600}
 .empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
 .quiz{margin:0 0 18px;padding:14px 14px 10px;border:1px solid #ecdba6;background:#fbf6e6;border-radius:12px}
-.materi{margin:0 0 18px;padding:12px 14px 8px;border:1px solid var(--line);border-radius:12px;background:#f7f9fb}
-.materi-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.materi{margin:0 0 18px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#f7f9fb}
+.materi summary{display:flex;align-items:center;gap:8px;min-height:46px;cursor:pointer;list-style:none;user-select:none}
+.materi summary::-webkit-details-marker{display:none}
+.materi summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.materi-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.materi-jumlah{font-size:11px;font-weight:700;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.materi-aksi{margin-left:auto;font-size:12px;font-weight:700;color:var(--navy)}
+.materi-aksi::after{content:"Tampilkan ▾"}
+.materi[open] .materi-aksi::after{content:"Sembunyikan ▴"}
+.materi-isi{border-top:1px solid var(--line);padding-bottom:8px}
+/* saat ada panel terbuka, kartu di sebelahnya tidak ikut memanjang */
+.grid:has(.materi[open]){align-items:start}
 .mat{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .mat:first-of-type{border-top:0}
 .mat .tag{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--navy);border-radius:5px;padding:3px 7px;margin-top:2px}
@@ -116,6 +126,17 @@ const search=document.getElementById('search');
 let projects=[];
 let quizzes=[];
 let galleries={};   // nama mata kuliah (dinormalkan) -> jumlah karya yang ditampilkan
+// status buka/tutup panel "Materi & tugas" per kartu; disimpan di sini karena kartu digambar ulang berkala
+const panelBiasa=new Map();    // pilihan pengguna di luar pencarian
+const panelCari=new Map();     // pilihan selama satu kata kunci pencarian
+
+function panelTerbuka(p,q){
+  const key=p.filename;
+  if(!q) return !!panelBiasa.get(key);
+  if(panelCari.has(key)) return panelCari.get(key);
+  const cocok=(p.materi||[]).some(m=>(m.judul+' '+(m.keterangan||'')).toLowerCase().includes(q));
+  return cocok || !!panelBiasa.get(key);   // hasil pencarian di dalam materi langsung terlihat
+}
 
 function esc(s){
   return String(s).replace(/[&<>"']/g,m=>({
@@ -142,12 +163,17 @@ function quizBlock(p){
     </div>`;
 }
 
-function materiBlock(p){
+function materiBlock(p,q){
   const list=Array.isArray(p.materi)?p.materi:[];
   if(!list.length) return '';
   return `
-    <div class="materi">
-      <div class="materi-label">Materi &amp; tugas</div>
+    <details class="materi" data-key="${esc(p.filename)}"${panelTerbuka(p,q)?' open':''}>
+      <summary>
+        <span class="materi-label">Materi &amp; tugas</span>
+        <span class="materi-jumlah">${list.length} item</span>
+        <span class="materi-aksi" aria-hidden="true"></span>
+      </summary>
+      <div class="materi-isi">
       ${list.map(m=>{
         const jenis=String(m.jenis||'File');
         const j=jenis.toLowerCase();
@@ -160,7 +186,8 @@ function materiBlock(p){
         const dl=m.unduh?`<a class="dl" href="${href}" download="${esc(m.unduh)}">Unduh ↓</a>`:'';
         return `<div class="mat"><span class="tag ${cls}">${esc(jenis)}</span><span class="txt">${main}${m.keterangan?`<small>${esc(m.keterangan)}</small>`:''}</span>${dl}</div>`;
       }).join('')}
-    </div>`;
+      </div>
+    </details>`;
 }
 
 function galleryLink(p){
@@ -186,7 +213,7 @@ function render(){
         <h3>${esc(p.title)}</h3>
         <p class="desc">${esc(p.description||'Academic Digital Resource at ITL Trisakti.')}</p>
         ${quizBlock(p)}
-        ${materiBlock(p)}
+        ${materiBlock(p,q)}
         <div class="actions">
           <a class="open" href="${encodeURI(p.filename)}">Open Resource →</a>
           ${galleryLink(p)}
@@ -228,7 +255,15 @@ async function loadGalleries(){
   }catch(e){ /* galeri opsional: kartu tetap tampil tanpa tautan galeri */ }
 }
 
-search.addEventListener('input',render);
+search.addEventListener('input',()=>{ panelCari.clear(); render(); });
+// dicatat saat klik (bukan event toggle), supaya panel yang dibuka otomatis oleh pencarian tidak dianggap pilihan pengguna
+grid.addEventListener('click',e=>{
+  const s=e.target.closest('.materi summary');
+  if(!s) return;
+  const d=s.parentElement, buka=!d.open;
+  if(search.value.trim()) panelCari.set(d.dataset.key,buka);
+  else panelBiasa.set(d.dataset.key,buka);
+});
 load();
 loadGalleries();
 loadQuizzes();
